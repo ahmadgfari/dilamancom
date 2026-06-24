@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dilaman — Website Otomatis untuk UMKM Indonesia</title>
+  <meta name="description"
+    content="Dilaman membuat landing page profesional secara otomatis untuk UMKM Indonesia. Tanpa coding, tanpa ribet. Mulai dari Rp 149.000/bulan.">
+  <meta name="keywords" content="UMKM, landing page, website bisnis, Indonesia, otomatis, cepat">
+  <meta name="author" content="Dilaman">
+  <meta property="og:title" content="Dilaman — Website Otomatis untuk UMKM Indonesia">
+  <meta property="og:description"
+    content="Landing page profesional yang dibuat otomatis untuk bisnis lokal Indonesia.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dilaman.com">
+  <link rel="canonical" href="https://dilaman.com">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ─── RESET & BASE ─── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --c-bg: #0a0a0f;
+      --c-bg-elevated: #12121a;
+      --c-bg-card: #1a1a26;
+      --c-bg-card-hover: #22222f;
+      --c-surface: #2a2a38;
+      --c-border: rgba(255, 255, 255, 0.06);
+      --c-border-hover: rgba(255, 255, 255, 0.12);
+
+      --c-text-primary: #f0ece4;
+      --c-text-secondary: #9a958c;
+      --c-text-muted: #5e5a54;
+
+      --c-accent: #e8a84c;
+      --c-accent-dim: rgba(232, 168, 76, 0.15);
+      --c-accent-glow: rgba(232, 168, 76, 0.3);
+      --c-accent-secondary: #c47a2a;
+
+      --c-success: #5cb87a;
+      --c-info: #5b9bd5;
+
+      --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+      --r-sm: 8px;
+      --r-md: 14px;
+      --r-lg: 20px;
+      --r-xl: 28px;
+      --r-pill: 100px;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+      --shadow-glow: 0 0 60px var(--c-accent-glow);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--c-bg);
+      color: var(--c-text-primary);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ─── UTILITY ─── */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(32px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      33% {
+        transform: translateY(-12px) rotate(1deg);
+      }
+
+      66% {
+        transform: translateY(6px) rotate(-1deg);
+      }
+    }
+
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(1);
+        opacity: 0.5;
+      }
+
+      100% {
+        transform: scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    @keyframes gradient-shift {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    @keyframes ticker {
+      0% {
+        transform: translateX(0);
+      }
+
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    .animate-in {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .animate-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── NAVBAR ─── */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      background: rgba(10, 10, 15, 0.7);
+      border-bottom: 1px solid var(--c-border);
+      transition: all 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      background: rgba(10, 10, 15, 0.92);
+      box-shadow: var(--shadow-md);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--c-text-primary);
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--c-accent), var(--c-accent-secondary));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--c-bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .logo-mark::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.15) 50%, transparent 70%);
+      animation: gradient-shift 4s ease infinite;
+      background-size: 200% 200%;
+    }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--c-text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      transition: color 0.25s ease;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--c-accent);
+      border-radius: 1px;
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-links a:hover {
+      color: var(--c-text-primary);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-cta {
+      background: var(--c-accent) !important;
+      color: var(--c-bg) !important;
+      padding: 10px 22px;
+      border-radius: var(--r-pill);
+      font-weight: 600 !important;
+      font-size: 13px !important;
+      transition: all 0.3s ease !important;
+      letter-spacing: 0.3px;
+    }
+
+    .nav-cta::after {
+      display: none !important;
+    }
+
+    .nav-cta:hover {
+      background: #f0b45c !important;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--c-text-primary);
+      cursor: pointer;
+      padding: 8px;
+      border-radius: var(--r-sm);
+      transition: background 0.2s;
+    }
+
+    .mobile-toggle:hover {
+      background: var(--c-bg-card);
+    }
+
+    .mobile-toggle svg {
+      display: block;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 140px 0 100px;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 0;
+    }
+
+    .hero-bg .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.4;
+    }
+
+    .hero-bg .orb-1 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, var(--c-accent) 0%, transparent 70%);
+      top: -15%;
+      right: -10%;
+      animation: float 12s ease-in-out infinite;
+    }
+
+    .hero-bg .orb-2 {
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, #5b4dc7 0%, transparent 70%);
+      bottom: 10%;
+      left: -5%;
+      animation: float 16s ease-in-out infinite reverse;
+    }
+
+    .hero-bg .orb-3 {
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, var(--c-success) 0%, transparent 70%);
+      top: 40%;
+      left: 40%;
+      animation: float 10s ease-in-out infinite 2s;
+    }
+
+    .hero-grid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 60% 60% at 50% 40%, black, transparent);
+      -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 40%, black, transparent);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      background: var(--c-accent-dim);
+      border: 1px solid rgba(232, 168, 76, 0.2);
+      border-radius: var(--r-pill);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--c-accent);
+      margin-bottom: 32px;
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+
+    .hero-badge .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--c-accent);
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .hero-badge .dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--c-accent);
+      border-radius: 50%;
+      animation: pulse-ring 2s ease-out infinite;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+    }
+
+    .hero h1 .gradient-text {
+      background: linear-gradient(135deg, var(--c-accent) 0%, #f0d68a 50%, var(--c-accent-secondary) 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradient-shift 6s linear infinite;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(16px, 2.2vw, 20px);
+      color: var(--c-text-secondary);
+      max-width: 560px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 32px;
+      border-radius: var(--r-pill);
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      letter-spacing: 0.2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--c-accent), var(--c-accent-secondary));
+      color: var(--c-bg);
+      box-shadow: 0 4px 24px rgba(232, 168, 76, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 40px rgba(232, 168, 76, 0.35);
+    }
+
+    .btn-secondary {
+      background: var(--c-bg-card);
+      color: var(--c-text-primary);
+      border: 1px solid var(--c-border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--c-bg-card-hover);
+      border-color: var(--c-border-hover);
+      transform: translateY(-2px);
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin-top: 64px;
+      animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.65s both;
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--c-text-primary);
+    }
+
+    .hero-stat-label {
+      font-size: 13px;
+      color: var(--c-text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* ─── TICKER ─── */
+    .ticker-section {
+      padding: 40px 0;
+      border-top: 1px solid var(--c-border);
+      border-bottom: 1px solid var(--c-border);
+      overflow: hidden;
+      background: var(--c-bg-elevated);
+    }
+
+    .ticker-track {
+      display: flex;
+      animation: ticker 30s linear infinite;
+      width: max-content;
+    }
+
+    .ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 40px;
+      white-space: nowrap;
+      color: var(--c-text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .ticker-item .sep {
+      width: 5px;
+      height: 5px;
+      background: var(--c-accent);
+      border-radius: 50%;
+      opacity: 0.5;
+    }
+
+    /* ─── SECTION COMMON ─── */
+    section {
+      padding: 120px 0;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--c-accent);
+      margin-bottom: 16px;
+    }
+
+    .section-label .line {
+      width: 24px;
+      height: 2px;
+      background: var(--c-accent);
+      border-radius: 1px;
+    }
+
+    .section-title {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      font-size: 17px;
+      color: var(--c-text-secondary);
+      max-width: 540px;
+      line-height: 1.7;
+    }
+
+    /* ─── ABOUT / PROBLEM ─── */
+    .about {
+      background: var(--c-bg);
+      position: relative;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .about-visual {
+      position: relative;
+    }
+
+    .about-card {
+      background: var(--c-bg-card);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-lg);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--c-accent), transparent);
+    }
+
+    .about-card-stat {
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, var(--c-accent) 0%, #f0d68a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+
+    .about-card-label {
+      font-size: 15px;
+      color: var(--c-text-secondary);
+      margin-top: 8px;
+    }
+
+    .about-card-sub {
+      font-size: 13px;
+      color: var(--c-text-muted);
+      margin-top: 4px;
+    }
+
+    .about-card-float {
+      position: absolute;
+      bottom: -24px;
+      right: -12px;
+      background: var(--c-bg-elevated);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-lg);
+      animation: float 8s ease-in-out infinite 1s;
+    }
+
+    .about-card-float .icon-circle {
+      width: 40px;
+      height: 40px;
+      background: rgba(92, 184, 122, 0.15);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--c-success);
+      font-size: 18px;
+    }
+
+    .about-card-float .text {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .about-card-float .sub {
+      font-size: 11px;
+      color: var(--c-text-muted);
+    }
+
+    .problem-list {
+      list-style: none;
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .problem-list li {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .problem-icon {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      background: var(--c-accent-dim);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      margin-top: 2px;
+    }
+
+    .problem-text strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .problem-text span {
+      font-size: 14px;
+      color: var(--c-text-secondary);
+      line-height: 1.5;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .how-it-works {
+      background: var(--c-bg-elevated);
+      position: relative;
+    }
+
+    .how-header {
+      text-align: center;
+      margin-bottom: 72px;
+    }
+
+    .how-header .section-desc {
+      margin: 0 auto;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      position: relative;
+    }
+
+    .step-card {
+      background: var(--c-bg-card);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-lg);
+      padding: 36px 28px;
+      position: relative;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+    }
+
+    .step-card:hover {
+      border-color: var(--c-accent);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(232, 168, 76, 0.08);
+    }
+
+    .step-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at top right, var(--c-accent-dim) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .step-card:hover::before {
+      opacity: 1;
+    }
+
+    .step-number {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--c-accent);
+      background: var(--c-accent-dim);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--c-text-secondary);
+      line-height: 1.7;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-emoji {
+      font-size: 40px;
+      margin-top: 20px;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── FEATURES ─── */
+    .features {
+      background: var(--c-bg);
+    }
+
+    .features-header {
+      text-align: center;
+      margin-bottom: 72px;
+    }
+
+    .features-header .section-desc {
+      margin: 0 auto;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--c-bg-card);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-lg);
+      padding: 32px;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card:hover {
+      border-color: var(--c-border-hover);
+      transform: translateY(-2px);
+    }
+
+    .feature-card.featured {
+      grid-column: span 2;
+      background: linear-gradient(135deg, var(--c-bg-card) 0%, rgba(232, 168, 76, 0.03) 100%);
+      border-color: rgba(232, 168, 76, 0.15);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--c-accent-dim);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .feature-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.3px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--c-text-secondary);
+      line-height: 1.7;
+    }
+
+    .feature-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .feature-tag {
+      padding: 4px 12px;
+      background: var(--c-surface);
+      border-radius: var(--r-pill);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--c-text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    /* ─── PRICING ─── */
+    .pricing {
+      background: var(--c-bg-elevated);
+    }
+
+    .pricing-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .pricing-header .section-desc {
+      margin: 0 auto;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .pricing-card {
+      background: var(--c-bg-card);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-xl);
+      padding: 36px 28px;
+      position: relative;
+      transition: all 0.4s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pricing-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--c-border-hover);
+    }
+
+    .pricing-card.popular {
+      border-color: var(--c-accent);
+      background: linear-gradient(180deg, rgba(232, 168, 76, 0.06) 0%, var(--c-bg-card) 40%);
+      box-shadow: 0 0 80px rgba(232, 168, 76, 0.08);
+    }
+
+    .pricing-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--c-accent), var(--c-accent-secondary));
+      color: var(--c-bg);
+      padding: 4px 16px;
+      border-radius: var(--r-pill);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .pricing-tier {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--c-text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .pricing-price {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 4px;
+    }
+
+    .pricing-price .currency {
+      font-size: 16px;
+      font-weight: 600;
+      vertical-align: top;
+      margin-right: 2px;
+    }
+
+    .pricing-price .period {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--c-text-muted);
+    }
+
+    .pricing-desc {
+      font-size: 13px;
+      color: var(--c-text-muted);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .pricing-features {
+      list-style: none;
+      flex: 1;
+      margin-bottom: 28px;
+    }
+
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 13px;
+      color: var(--c-text-secondary);
+    }
+
+    .pricing-features li .check {
+      color: var(--c-success);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .pricing-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      text-align: center;
+      border-radius: var(--r-md);
+      font-family: var(--font-main);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+    }
+
+    .pricing-btn-outline {
+      background: transparent;
+      color: var(--c-text-primary);
+      border: 1px solid var(--c-border);
+    }
+
+    .pricing-btn-outline:hover {
+      background: var(--c-bg-card-hover);
+      border-color: var(--c-border-hover);
+    }
+
+    .pricing-btn-fill {
+      background: linear-gradient(135deg, var(--c-accent), var(--c-accent-secondary));
+      color: var(--c-bg);
+    }
+
+    .pricing-btn-fill:hover {
+      box-shadow: 0 4px 24px rgba(232, 168, 76, 0.3);
+      transform: translateY(-1px);
+    }
+
+    /* ─── CONTACT / CTA ─── */
+    .cta-section {
+      background: var(--c-bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-inner {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      padding: 80px 40px;
+      background: var(--c-bg-card);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-xl);
+      overflow: hidden;
+    }
+
+    .cta-inner::before {
+      content: '';
+      position: absolute;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 400px;
+      background: radial-gradient(circle, var(--c-accent-glow) 0%, transparent 70%);
+      filter: blur(80px);
+      z-index: 0;
+    }
+
+    .cta-inner>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-title {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin-bottom: 16px;
+    }
+
+    .cta-desc {
+      font-size: 17px;
+      color: var(--c-text-secondary);
+      max-width: 480px;
+      margin: 0 auto 36px;
+      line-height: 1.7;
+    }
+
+    .cta-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .contact-grid {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-top: 40px;
+      padding-top: 40px;
+      border-top: 1px solid var(--c-border);
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--c-text-secondary);
+      font-size: 14px;
+      transition: color 0.25s ease;
+    }
+
+    .contact-item:hover {
+      color: var(--c-accent);
+    }
+
+    .contact-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--c-surface);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: background 0.25s ease;
+    }
+
+    .contact-item:hover .contact-icon {
+      background: var(--c-accent-dim);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--c-border);
+      background: var(--c-bg);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-copy {
+      font-size: 13px;
+      color: var(--c-text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 13px;
+      color: var(--c-text-muted);
+      text-decoration: none;
+      transition: color 0.25s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--c-text-secondary);
+    }
+
+    /* ─── MOBILE RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .nav-links {
+        display: none;
+      }
+
+      .mobile-toggle {
+        display: block;
+      }
+
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--c-bg-elevated);
+        border-bottom: 1px solid var(--c-border);
+        padding: 24px;
+        gap: 20px;
+      }
+
+      .nav-links.open a {
+        font-size: 16px;
+      }
+
+      .hero {
+        padding: 120px 0 80px;
+        min-height: auto;
+      }
+
+      .hero h1 {
+        letter-spacing: -1px;
+      }
+
+      .hero-stats {
+        gap: 32px;
+      }
+
+      .hero-stat-value {
+        font-size: 24px;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .about-visual {
+        order: -1;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-card.featured {
+        grid-column: span 1;
+      }
+
+      .pricing-grid {
+        grid-template-columns: 1fr;
+        max-width: 400px;
+      }
+
+      .cta-inner {
+        padding: 48px 24px;
+      }
+
+      .contact-grid {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      section {
+        padding: 80px 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero {
+        padding: 100px 0 60px;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+        max-width: 300px;
+        justify-content: center;
+      }
+
+      .hero-stats {
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .pricing-card {
+        padding: 28px 20px;
+      }
+    }
+
+    /* ─── MOBILE MENU ─── */
+    .mobile-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 15, 0.8);
+      z-index: 998;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .mobile-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar" role="navigation" aria-label="Primary navigation">
+    <div class="navbar-inner">
+      <a href="#" class="logo" id="logo-link" aria-label="Dilaman homepage">
+        <div class="logo-mark" aria-hidden="true">D</div>
+        <span class="logo-text">dilaman</span>
+      </a>
+
+      <ul class="nav-links" id="nav-links" role="menubar">
+        <li role="none"><a href="#tentang" role="menuitem">Tentang</a></li>
+        <li role="none"><a href="#cara-kerja" role="menuitem">Cara Kerja</a></li>
+        <li role="none"><a href="#fitur" role="menuitem">Fitur</a></li>
+        <li role="none"><a href="#harga" role="menuitem">Harga</a></li>
+        <li role="none"><a href="#kontak" class="nav-cta" role="menuitem" id="nav-cta-btn">Hubungi Kami</a></li>
+      </ul>
+
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" class="bar-1" />
+          <line x1="3" y1="12" x2="21" y2="12" class="bar-2" />
+          <line x1="3" y1="18" x2="21" y2="18" class="bar-3" />
+        </svg>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-overlay" id="mobile-overlay"></div>
+
+  <!-- HERO -->
+  <header class="hero" id="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="hero-grid"></div>
+    </div>
+
+    <div class="container hero-content">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Sekarang dalam pengembangan aktif
+      </div>
+
+      <h1>
+        Website bisnis<br>
+        <span class="gradient-text">dibuat otomatis.</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        Dilaman membuat landing page profesional untuk UMKM Indonesia secara otomatis — tanpa coding, tanpa ribet. Mulai
+        dari Rp 149.000/bulan.
+      </p>
+
+      <div class="hero-actions">
+        <a href="https://wa.me/6282216399045?text=Halo%20Dilaman%2C%20saya%20tertarik%20untuk%20dibuatkan%20website%20bisnis"
+          class="btn btn-primary" id="hero-wa-btn">
+          💬 Hubungi via WhatsApp
+        </a>
+        <a href="#cara-kerja" class="btn btn-secondary" id="hero-learn-btn">
+          Pelajari Lebih Lanjut →
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-value">64 Juta+</div>
+          <div class="hero-stat-label">UMKM di Indonesia</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">70%</div>
+          <div class="hero-stat-label">Belum punya website</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">&lt; 4 menit</div>
+          <div class="hero-stat-label">Website jadi otomatis</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TICKER -->
+  <div class="ticker-section" aria-hidden="true">
+    <div class="ticker-track">
+      <div class="ticker-item"><span class="sep"></span> Restoran</div>
+      <div class="ticker-item"><span class="sep"></span> Bengkel Motor</div>
+      <div class="ticker-item"><span class="sep"></span> Laundry Kiloan</div>
+      <div class="ticker-item"><span class="sep"></span> Salon Kecantikan</div>
+      <div class="ticker-item"><span class="sep"></span> Toko Retail</div>
+      <div class="ticker-item"><span class="sep"></span> Klinik Gigi</div>
+      <div class="ticker-item"><span class="sep"></span> Warung Makan</div>
+      <div class="ticker-item"><span class="sep"></span> Cafe & Coffee</div>
+      <div class="ticker-item"><span class="sep"></span> Jasa Service AC</div>
+      <div class="ticker-item"><span class="sep"></span> Butik Fashion</div>
+      <!-- duplicate for seamless loop -->
+      <div class="ticker-item"><span class="sep"></span> Restoran</div>
+      <div class="ticker-item"><span class="sep"></span> Bengkel Motor</div>
+      <div class="ticker-item"><span class="sep"></span> Laundry Kiloan</div>
+      <div class="ticker-item"><span class="sep"></span> Salon Kecantikan</div>
+      <div class="ticker-item"><span class="sep"></span> Toko Retail</div>
+      <div class="ticker-item"><span class="sep"></span> Klinik Gigi</div>
+      <div class="ticker-item"><span class="sep"></span> Warung Makan</div>
+      <div class="ticker-item"><span class="sep"></span> Cafe & Coffee</div>
+      <div class="ticker-item"><span class="sep"></span> Jasa Service AC</div>
+      <div class="ticker-item"><span class="sep"></span> Butik Fashion</div>
+    </div>
+  </div>
+
+  <!-- ABOUT / PROBLEM -->
+  <section class="about" id="tentang">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-visual animate-in">
+          <div class="about-card">
+            <div class="about-card-stat">64 jt</div>
+            <div class="about-card-label">UMKM di Indonesia</div>
+            <div class="about-card-sub">Kemenkop UKM, 2023</div>
+
+            <div class="about-card-float">
+              <div class="icon-circle">✗</div>
+              <div>
+                <div class="text">70% tanpa website</div>
+                <div class="sub">Kemenkominfo, 2024</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="animate-in" style="transition-delay: 0.15s;">
+          <div class="section-label"><span class="line"></span> Masalah</div>
+          <h2 class="section-title">UMKM Indonesia butuh website,<br>tapi siapa yang buatkan?</h2>
+          <p class="section-desc">
+            Jutaan bisnis lokal kehilangan pelanggan karena tidak tampil di Google.
+            Mereka tidak punya waktu, skill, atau budget untuk membuat website sendiri.
+          </p>
+
+          <ul class="problem-list">
+            <li>
+              <div class="problem-icon">🏪</div>
+              <div class="problem-text">
+                <strong>Pemilik bisnis</strong>
+                <span>Tidak ada waktu dan kemampuan teknis untuk membuat website dari nol</span>
+              </div>
+            </li>
+            <li>
+              <div class="problem-icon">🔍</div>
+              <div class="problem-text">
+                <strong>Konsumen</strong>
+                <span>Mencari bisnis di Google, tapi tidak menemukan informasi lengkap</span>
+              </div>
+            </li>
+            <li>
+              <div class="problem-icon">⚡</div>
+              <div class="problem-text">
+                <strong>Solusi manual tidak scalable</strong>
+                <span>Buat website satu per satu? Terlalu lambat dan mahal</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-it-works" id="cara-kerja">
+    <div class="container">
+      <div class="how-header animate-in">
+        <div class="section-label"><span class="line"></span> Cara Kerja</div>
+        <h2 class="section-title">Dari nol sampai online<br>dalam 3 langkah</h2>
+        <p class="section-desc">
+          Mulai dari pengumpulan informasi hingga website Anda siap diakses pelanggan — semua kami yang urus untuk Anda.
+        </p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card animate-in" style="transition-delay: 0.1s;">
+          <div class="step-number">01</div>
+          <h3 class="step-title">Konsultasi Kebutuhan</h3>
+          <p class="step-desc">
+            Beritahu kami tentang bisnis Anda. Tim kami akan mengumpulkan informasi dasar seperti nama bisnis, kontak, dan layanan yang Anda tawarkan.
+          </p>
+          <span class="step-emoji" aria-hidden="true">🗺️</span>
+        </div>
+
+        <div class="step-card animate-in" style="transition-delay: 0.2s;">
+          <div class="step-number">02</div>
+          <h3 class="step-title">Desain & Pembuatan</h3>
+          <p class="step-desc">
+            Website Anda akan didesain secara profesional agar menarik dan mudah digunakan, dengan tampilan yang disesuaikan khusus untuk kategori bisnis Anda.
+          </p>
+          <span class="step-emoji" aria-hidden="true">🎨</span>
+        </div>
+
+        <div class="step-card animate-in" style="transition-delay: 0.3s;">
+          <div class="step-number">03</div>
+          <h3 class="step-title">Langsung Tayang Online</h3>
+          <p class="step-desc">
+            Website Anda langsung live di subdomain dilaman.com dengan SSL, CDN, dan performa tinggi. Siap menerima
+            pelanggan baru.
+          </p>
+          <span class="step-emoji" aria-hidden="true">🚀</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="fitur">
+    <div class="container">
+      <div class="features-header animate-in">
+        <div class="section-label"><span class="line"></span> Fitur</div>
+        <h2 class="section-title">Semua yang bisnis Anda butuhkan</h2>
+        <p class="section-desc">
+          Website yang dibuat Dilaman bukan sekadar halaman statis. Ini website profesional yang dioptimalkan untuk
+          konversi.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card featured animate-in">
+          <div class="feature-icon">✨</div>
+          <h3 class="feature-title">Desain Premium & Profesional</h3>
+          <p class="feature-desc">
+            Setiap halaman website dirancang secara elegan untuk memberikan kesan pertama yang memukau bagi pelanggan Anda. Tampilan yang meyakinkan akan meningkatkan kepercayaan pada bisnis Anda.
+          </p>
+          <div class="feature-tags">
+            <span class="feature-tag">Desain Modern</span>
+            <span class="feature-tag">Profesional</span>
+            <span class="feature-tag">Terpercaya</span>
+          </div>
+        </div>
+
+        <div class="feature-card animate-in" style="transition-delay: 0.1s;">
+          <div class="feature-icon">📱</div>
+          <h3 class="feature-title">Cepat & Ramah Handphone</h3>
+          <p class="feature-desc">
+            Lebih dari 80% pelanggan mengakses website lewat HP. Website Anda akan dimuat dengan sangat cepat dan tampil sempurna di layar apapun.
+          </p>
+        </div>
+
+        <div class="feature-card animate-in" style="transition-delay: 0.15s;">
+          <div class="feature-icon">🗺️</div>
+          <h3 class="feature-title">Google Maps Terintegrasi</h3>
+          <p class="feature-desc">
+            Peta Google Maps langsung tersemat di website Anda — pelanggan bisa langsung mendapatkan arah ke lokasi
+            bisnis.
+          </p>
+        </div>
+
+        <div class="feature-card animate-in" style="transition-delay: 0.2s;">
+          <div class="feature-icon">💬</div>
+          <h3 class="feature-title">Tombol WhatsApp Langsung</h3>
+          <p class="feature-desc">
+            Satu klik, pelanggan langsung terhubung ke WhatsApp bisnis Anda. Konversi lebih tinggi, tanpa hambatan.
+          </p>
+        </div>
+
+        <div class="feature-card animate-in" style="transition-delay: 0.25s;">
+          <div class="feature-icon">🔒</div>
+          <h3 class="feature-title">Aman & Terpercaya</h3>
+          <p class="feature-desc">
+            Website Anda dilindungi dengan standar keamanan tinggi (Gembok Hijau), sehingga data pelanggan aman dan bisnis Anda terlihat lebih kredibel.
+          </p>
+        </div>
+
+        <div class="feature-card animate-in" style="transition-delay: 0.3s;">
+          <div class="feature-icon">📊</div>
+          <h3 class="feature-title">Mudah Ditemukan di Google</h3>
+          <p class="feature-desc">
+            Website Anda dirancang agar sesuai dengan standar pencarian Google, sehingga pelanggan lebih mudah menemukan bisnis Anda di internet.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing" id="harga">
+    <div class="container">
+      <div class="pricing-header animate-in">
+        <div class="section-label"><span class="line"></span> Harga</div>
+        <h2 class="section-title">Harga yang terjangkau<br>untuk semua UMKM</h2>
+        <p class="section-desc">
+          Pilih paket yang sesuai dengan kebutuhan bisnis Anda. Tanpa biaya tersembunyi.
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Starter -->
+        <div class="pricing-card animate-in" style="transition-delay: 0.1s;">
+          <div class="pricing-tier">Starter</div>
+          <div class="pricing-price">
+            <span class="currency">Rp</span>149rb<span class="period">/bln</span>
+          </div>
+          <p class="pricing-desc">Cocok untuk bisnis yang baru mulai go online</p>
+
+          <ul class="pricing-features">
+            <li><span class="check">✓</span> Subdomain dilaman.com</li>
+            <li><span class="check">✓</span> Landing page profesional</li>
+            <li><span class="check">✓</span> 1 nomor telepon</li>
+            <li><span class="check">✓</span> Tombol WhatsApp</li>
+            <li><span class="check">✓</span> Google Maps embed</li>
+            <li><span class="check">✓</span> SSL & CDN</li>
+          </ul>
+
+          <a href="https://wa.me/6282216399045?text=Halo%20Dilaman%2C%20saya%20tertarik%20paket%20Starter"
+            class="pricing-btn pricing-btn-outline" id="pricing-starter-btn">Pilih Starter</a>
+        </div>
+
+        <!-- Growth -->
+        <div class="pricing-card popular animate-in" style="transition-delay: 0.2s;">
+          <div class="pricing-badge">Populer</div>
+          <div class="pricing-tier">Growth</div>
+          <div class="pricing-price">
+            <span class="currency">Rp</span>299rb<span class="period">/bln</span>
+          </div>
+          <p class="pricing-desc">Untuk bisnis yang ingin tampil lebih profesional</p>
+
+          <ul class="pricing-features">
+            <li><span class="check">✓</span> Semua fitur Starter</li>
+            <li><span class="check">✓</span> Custom domain</li>
+            <li><span class="check">✓</span> WhatsApp CTA widget</li>
+            <li><span class="check">✓</span> Analitik pengunjung</li>
+            <li><span class="check">✓</span> Edit konten via CMS</li>
+            <li><span class="check">✓</span> Prioritas support</li>
+          </ul>
+
+          <a href="https://wa.me/6282216399045?text=Halo%20Dilaman%2C%20saya%20tertarik%20paket%20Growth"
+            class="pricing-btn pricing-btn-fill" id="pricing-growth-btn">Pilih Growth</a>
+        </div>
+
+        <!-- Pro -->
+        <div class="pricing-card animate-in" style="transition-delay: 0.3s;">
+          <div class="pricing-tier">Pro</div>
+          <div class="pricing-price">
+            <span class="currency">Rp</span>499rb<span class="period">/bln</span>
+          </div>
+          <p class="pricing-desc">Untuk bisnis yang serius scale up online</p>
+
+          <ul class="pricing-features">
+            <li><span class="check">✓</span> Semua fitur Growth</li>
+            <li><span class="check">✓</span> Refresh konten bulanan</li>
+            <li><span class="check">✓</span> Google My Business sync</li>
+            <li><span class="check">✓</span> Hapus branding Dilaman</li>
+            <li><span class="check">✓</span> Multi-page (3 halaman)</li>
+            <li><span class="check">✓</span> Dedicated account manager</li>
+          </ul>
+
+          <a href="https://wa.me/6282216399045?text=Halo%20Dilaman%2C%20saya%20tertarik%20paket%20Pro"
+            class="pricing-btn pricing-btn-outline" id="pricing-pro-btn">Pilih Pro</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA / CONTACT -->
+  <section class="cta-section" id="kontak">
+    <div class="container">
+      <div class="cta-inner animate-in">
+        <div class="section-label"><span class="line"></span> Mulai Sekarang</div>
+        <h2 class="cta-title">Siap bikin bisnis Anda<br>tampil di Google?</h2>
+        <p class="cta-desc">
+          Hubungi kami via WhatsApp atau email. Tim kami siap membantu UMKM Anda go digital.
+        </p>
+
+        <div class="cta-actions">
+          <a href="https://wa.me/6282216399045?text=Halo%20Dilaman%2C%20saya%20ingin%20konsultasi%20tentang%20website%20bisnis%20saya"
+            class="btn btn-primary" id="cta-wa-btn">
+            💬 Chat via WhatsApp
+          </a>
+          <a href="mailto:halo@dilaman.com" class="btn btn-secondary" id="cta-email-btn">
+            ✉️ Email Kami
+          </a>
+        </div>
+
+        <div class="contact-grid">
+          <a href="https://wa.me/6282216399045" class="contact-item" id="contact-wa">
+            <div class="contact-icon">📱</div>
+            <div>
+              <div style="font-weight: 600; color: var(--c-text-primary);">WhatsApp</div>
+              <div>+62 812 3456 7890</div>
+            </div>
+          </a>
+          <a href="mailto:halo@dilaman.com" class="contact-item" id="contact-email">
+            <div class="contact-icon">✉️</div>
+            <div>
+              <div style="font-weight: 600; color: var(--c-text-primary);">Email</div>
+              <div>halo@dilaman.com</div>
+            </div>
+          </a>
+          <a href="https://instagram.com/dilaman.id" target="_blank" rel="noopener noreferrer" class="contact-item"
+            id="contact-ig">
+            <div class="contact-icon">📸</div>
+            <div>
+              <div style="font-weight: 600; color: var(--c-text-primary);">Instagram</div>
+              <div>@dilaman.id</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-copy">
+          © 2026 Dilaman. Hak cipta dilindungi undang-undang.
+        </div>
+        <ul class="footer-links">
+          <li><a href="#">Syarat & Ketentuan</a></li>
+          <li><a href="#">Kebijakan Privasi</a></li>
+          <li><a href="https://instagram.com/dilaman.id" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ─── NAVBAR SCROLL EFFECT ─── */
+    const navbar = document.getElementById('navbar');
+    let lastScroll = 0;
+
+    window.addEventListener('scroll', () => {
+      const current = window.scrollY;
+      navbar.classList.toggle('scrolled', current > 40);
+      lastScroll = current;
+    }, { passive: true });
+
+    /* ─── MOBILE MENU ─── */
+    const toggle = document.getElementById('mobile-toggle');
+    const navLinks = document.getElementById('nav-links');
+    const overlay = document.getElementById('mobile-overlay');
+
+    function toggleMenu() {
+      const isOpen = navLinks.classList.toggle('open');
+      overlay.classList.toggle('active', isOpen);
+      toggle.setAttribute('aria-expanded', isOpen);
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    }
+
+    toggle.addEventListener('click', toggleMenu);
+    overlay.addEventListener('click', toggleMenu);
+
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (navLinks.classList.contains('open')) toggleMenu();
+      });
+    });
+
+    /* ─── SCROLL ANIMATIONS (IntersectionObserver) ─── */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.animate-in').forEach(el => observer.observe(el));
+
+    /* ─── SMOOTH ANCHOR SCROLL ─── */
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) {
+          const offset = 80;
+          const top = target.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
