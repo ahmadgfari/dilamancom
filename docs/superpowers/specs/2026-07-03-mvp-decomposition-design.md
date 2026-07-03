@@ -57,7 +57,7 @@ Decompose the Dilaman PRD into sub-projects sized for individual spec → plan �
 - Cloudflare API wildcard subdomain provisioning (`[slug].dilaman.com`)
 - Publish flow: validated site → nginx doc root → live subdomain
 
-**Exit criteria:** validated site live at its subdomain (ngrok-equivalent in dev); failed QA blocks publish; Playwright suite green.
+**Exit criteria:** validated site live at its subdomain (in dev: served under the ngrok domain, since wildcard `*.dilaman.com` DNS only exists in prod); failed QA blocks publish; Playwright suite green.
 
 ### SP4 — Sales Loop (OpenWA + Sales Agent)
 
