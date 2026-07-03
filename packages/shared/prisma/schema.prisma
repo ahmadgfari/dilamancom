@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Business {
+  id            String    @id @default(uuid()) @db.Uuid
+  placeId       String    @unique @map("place_id")
+  name          String
+  category      String
+  locality      String
+  phone         String?
+  gmbUrl        String?   @map("gmb_url")
+  hasWebsite    Boolean   @default(false) @map("has_website")
+  websiteValid  Boolean?  @map("website_valid")
+  rating        Decimal?  @db.Decimal(3, 1)
+  reviewCount   Int?      @map("review_count")
+  mainPhotoUrl  String?   @map("main_photo_url")
+  lat           Decimal?  @db.Decimal(10, 7)
+  lng           Decimal?  @db.Decimal(10, 7)
+  address       String?
+  hours         Json?
+  qualityScore  Decimal?  @map("quality_score") @db.Decimal(4, 3)
+  optedOut      Boolean   @default(false) @map("opted_out")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  jobs     PipelineJob[]
+  sites    GeneratedSite[]
+  outreach SalesOutreach[]
+
+  @@map("businesses")
+}
+
+model PipelineJob {
+  id           String    @id @default(uuid()) @db.Uuid
+  businessId   String?   @map("business_id") @db.Uuid
+  status       String
+  currentAgent String?   @map("current_agent")
+  agentState   Json?     @map("agent_state")
+  errorLog     String?   @map("error_log")
+  locality     String?
+  startedAt    DateTime? @map("started_at") @db.Timestamptz
+  completedAt  DateTime? @map("completed_at") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  business Business?       @relation(fields: [businessId], references: [id])
+  sites    GeneratedSite[]
+
+  @@map("pipeline_jobs")
+}
+
+model GeneratedSite {
+  id                      String    @id @default(uuid()) @db.Uuid
+  businessId              String?   @map("business_id") @db.Uuid
+  jobId                   String?   @map("job_id") @db.Uuid
+  slug                    String    @unique
+  subdomainUrl            String?   @map("subdomain_url")
+  customDomain            String?   @map("custom_domain")
+  designToken             Json?     @map("design_token")
+  templateType            String?   @map("template_type")
+  buildPath               String?   @map("build_path")
+  cdnStatus               String    @default("pending") @map("cdn_status")
+  imageCount              Int       @default(0) @map("image_count")
+  totalImageKb            Int       @default(0) @map("total_image_kb")
+  lcpMs                   Int?      @map("lcp_ms")
+  lighthousePerformance   Int?      @map("lighthouse_performance")
+  lighthouseAccessibility Int?      @map("lighthouse_accessibility")
+  isLive                  Boolean   @default(false) @map("is_live")
+  isPaid                  Boolean   @default(false) @map("is_paid")
+  publishedAt             DateTime? @map("published_at") @db.Timestamptz
+  lastQaCheck             DateTime? @map("last_qa_check") @db.Timestamptz
+  createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  business Business?       @relation(fields: [businessId], references: [id])
+  job      PipelineJob?    @relation(fields: [jobId], references: [id])
+  outreach SalesOutreach[]
+
+  @@map("generated_sites")
+}
+
+model SalesOutreach {
+  id            String    @id @default(uuid()) @db.Uuid
+  businessId    String?   @map("business_id") @db.Uuid
+  siteId        String?   @map("site_id") @db.Uuid
+  waNumber      String    @map("wa_number")
+  messageSent   String?   @map("message_sent")
+  sentAt        DateTime? @map("sent_at") @db.Timestamptz
+  repliedAt     DateTime? @map("replied_at") @db.Timestamptz
+  replyContent  String?   @map("reply_content")
+  status        String    @default("pending")
+  followUpCount Int       @default(0) @map("follow_up_count")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  business Business?      @relation(fields: [businessId], references: [id])
+  site     GeneratedSite? @relation(fields: [siteId], references: [id])
+
+  @@map("sales_outreach")
+}
