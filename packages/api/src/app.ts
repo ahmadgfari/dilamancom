@@ -1,0 +1,44 @@
+import Fastify, { type FastifyInstance } from "fastify";
+import { z } from "zod";
+import type { PrismaClient, PipelineJobData } from "@dilaman/shared";
+
+const CreateJobBody = z.object({ locality: z.string().min(1) });
+
+export function buildApp(deps: {
+  prisma: PrismaClient;
+  enqueue: (data: PipelineJobData) => Promise<void>;
+}): FastifyInstance {
+  const app = Fastify({ logger: true });
+
+  app.get("/health", async () => ({ ok: true }));
+
+  app.post("/api/v1/jobs", async (req, reply) => {
+    const parsed = CreateJobBody.safeParse(req.body);
+    if (!parsed.success) {
+      return reply.code(400).send({ error: "locality is required" });
+    }
+    const job = await deps.prisma.pipelineJob.create({
+      data: { status: "queued", locality: parsed.data.locality },
+    });
+    await deps.enqueue({ jobId: job.id });
+    return reply.code(201).send({ id: job.id, status: "queued" });
+  });
+
+  app.get("/api/v1/jobs/:id", async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const job = await deps.prisma.pipelineJob.findUnique({ where: { id } });
+    if (!job) return reply.code(404).send({ error: "job not found" });
+    return {
+      id: job.id,
+      status: job.status,
+      currentAgent: job.currentAgent,
+      errorLog: job.errorLog,
+      locality: job.locality,
+      createdAt: job.createdAt,
+      startedAt: job.startedAt,
+      completedAt: job.completedAt,
+    };
+  });
+
+  return app;
+}
