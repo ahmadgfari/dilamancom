@@ -5,6 +5,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
+    "prepare": "prisma generate",
     "build": "tsc -p tsconfig.json",
     "test": "vitest run --exclude '**/*.integration.test.ts'",
     "test:integration": "vitest run src/db.integration.test.ts",
