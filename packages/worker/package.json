@@ -1,0 +1,25 @@
+{
+  "name": "@dilaman/worker",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run --exclude '**/*.integration.test.ts'",
+    "test:integration": "vitest run --testTimeout 30000 src/**/*.integration.test.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@dilaman/shared": "workspace:*",
+    "@langchain/langgraph": "^1.4.7",
+    "@langchain/langgraph-checkpoint-redis": "^1.0.10",
+    "@google/genai": "^2.10.0",
+    "bullmq": "^5.0.0",
+    "ioredis": "^5.4.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "vitest": "^3.0.0"
+  }
+}
