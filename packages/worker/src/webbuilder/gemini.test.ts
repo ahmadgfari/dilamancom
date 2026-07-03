@@ -59,6 +59,15 @@ describe("GeminiWebBuilder", () => {
     await expect(builder.generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN)).rejects.toThrow("boom");
     expect(gen).toHaveBeenCalledTimes(2);
   });
+
+  it("does not retry on malformed output (throws immediately)", async () => {
+    const gen = vi.fn(async () => ({ text: "no html at all here" }));
+    const builder = new GeminiWebBuilder({ models: { generateContent: gen } });
+    await expect(builder.generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN)).rejects.toBeInstanceOf(
+      MalformedOutputError,
+    );
+    expect(gen).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("FakeWebBuilder", () => {
@@ -67,5 +76,6 @@ describe("FakeWebBuilder", () => {
     expect(html).toContain("<!DOCTYPE html>");
     expect(html).toContain("Warung Nasi Bu Imas");
     expect(html).toContain("tel:+6281234567890");
+    expect(html).toContain("https://wa.me/6281234567890");
   });
 });
