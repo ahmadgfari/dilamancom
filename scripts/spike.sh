@@ -11,6 +11,11 @@ JOB=$(curl -s -X POST "$API/api/v1/jobs" \
   -d '{"locality":"bandung-dago"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).id')
 echo "job: $JOB"
 
+if [ -z "$JOB" ] || [ "$JOB" = "undefined" ]; then
+  echo "❌  Failed to create job (bad POST response)"
+  exit 1
+fi
+
 for i in $(seq 1 60); do
   STATUS=$(curl -s "$API/api/v1/jobs/$JOB" | node -pe 'JSON.parse(require("fs").readFileSync(0)).status')
   echo "  status: $STATUS"
@@ -18,6 +23,11 @@ for i in $(seq 1 60); do
   [ "$STATUS" = "failed" ] && { curl -s "$API/api/v1/jobs/$JOB"; exit 1; }
   sleep 5
 done
+
+if [ "$STATUS" != "completed" ]; then
+  echo "❌  Timed out after 5 min; last status: $STATUS"
+  exit 1
+fi
 
 echo ""
 echo "✅  Site: http://localhost:8080/sites/warung-nasi-bu-imas/"
