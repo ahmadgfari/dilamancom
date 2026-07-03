@@ -1,0 +1,11 @@
+{
+  "name": "dilaman",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "e2e": "playwright test"
+  },
+  "engines": { "node": ">=22" }
+}

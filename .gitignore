@@ -1,0 +1,7 @@
+node_modules/
+dist/
+sites/*
+!sites/.gitkeep
+.env
+test-results/
+playwright-report/
