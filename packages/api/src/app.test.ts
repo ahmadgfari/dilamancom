@@ -36,6 +36,12 @@ describe("api", () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it("POST /api/v1/jobs rejects empty locality", async () => {
+    const app = buildApp(makeDeps());
+    const res = await app.inject({ method: "POST", url: "/api/v1/jobs", payload: { locality: "" } });
+    expect(res.statusCode).toBe(400);
+  });
+
   it("GET /api/v1/jobs/:id returns job", async () => {
     const deps = makeDeps();
     const app = buildApp(deps);
@@ -46,11 +52,23 @@ describe("api", () => {
     const res = await app.inject({ method: "GET", url: `/api/v1/jobs/${id}` });
     expect(res.statusCode).toBe(200);
     expect(res.json().locality).toBe("bandung-dago");
+    expect(res.json().id).toBe(id);
+    expect(res.json().status).toBe("queued");
   });
 
   it("GET /api/v1/jobs/:id 404s on unknown id", async () => {
     const app = buildApp(makeDeps());
     const res = await app.inject({ method: "GET", url: "/api/v1/jobs/nope" });
+    expect(res.statusCode).toBe(404);
+  });
+
+  it("GET /api/v1/jobs/:id 404s (not 500) when prisma throws on malformed id", async () => {
+    const deps = makeDeps();
+    deps.prisma.pipelineJob.findUnique = vi.fn(async () => {
+      throw new Error("invalid uuid");
+    });
+    const app = buildApp(deps);
+    const res = await app.inject({ method: "GET", url: "/api/v1/jobs/not-a-uuid" });
     expect(res.statusCode).toBe(404);
   });
 

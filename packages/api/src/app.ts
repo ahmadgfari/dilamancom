@@ -26,7 +26,12 @@ export function buildApp(deps: {
 
   app.get("/api/v1/jobs/:id", async (req, reply) => {
     const { id } = req.params as { id: string };
-    const job = await deps.prisma.pipelineJob.findUnique({ where: { id } });
+    let job;
+    try {
+      job = await deps.prisma.pipelineJob.findUnique({ where: { id } });
+    } catch {
+      return reply.code(404).send({ error: "job not found" });
+    }
     if (!job) return reply.code(404).send({ error: "job not found" });
     return {
       id: job.id,
