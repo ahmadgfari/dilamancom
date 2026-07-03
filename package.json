@@ -7,5 +7,9 @@
     "test": "pnpm -r test",
     "e2e": "playwright test"
   },
+  "devDependencies": {
+    "@playwright/test": "^1.53.0",
+    "@dilaman/shared": "workspace:*"
+  },
   "engines": { "node": ">=22" }
 }
