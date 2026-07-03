@@ -1,0 +1,96 @@
+import { Worker } from "bullmq";
+import { Redis as IORedis } from "ioredis";
+import { GoogleGenAI } from "@google/genai";
+import type { BaseCheckpointSaver } from "@langchain/langgraph";
+import { RedisSaver } from "@langchain/langgraph-checkpoint-redis";
+import {
+  getPrisma, loadConfig, PIPELINE_QUEUE,
+  type Config, type PrismaClient, type PipelineJobData,
+} from "@dilaman/shared";
+import { buildGraph } from "./graph.js";
+import { PrismaRepo } from "./repo.js";
+import { DiskSiteWriter } from "./sites.js";
+import { GeminiWebBuilder } from "./webbuilder/gemini.js";
+import { FakeWebBuilder } from "./webbuilder/fake.js";
+
+export async function runPipelineJob(
+  jobId: string,
+  opts: {
+    prisma: PrismaClient;
+    config: Config;
+    checkpointer?: BaseCheckpointSaver;
+    webBuilderTimeoutMs?: number;
+  },
+): Promise<void> {
+  const { prisma, config } = opts;
+  const job = await prisma.pipelineJob.findUniqueOrThrow({ where: { id: jobId } });
+
+  const webBuilder = config.fakeGemini
+    ? new FakeWebBuilder()
+    : new GeminiWebBuilder(new GoogleGenAI({ apiKey: config.geminiApiKey }), {
+        timeoutMs: opts.webBuilderTimeoutMs,
+      });
+
+  const graph = buildGraph(
+    {
+      webBuilder,
+      siteWriter: new DiskSiteWriter(config.sitesDir),
+      repo: new PrismaRepo(prisma),
+      onStep: async (agent, status) => {
+        await prisma.pipelineJob.update({
+          where: { id: jobId },
+          data: { status, currentAgent: agent },
+        });
+      },
+    },
+    opts.checkpointer,
+  );
+
+  await prisma.pipelineJob.update({
+    where: { id: jobId },
+    data: { startedAt: new Date() },
+  });
+
+  try {
+    await graph.invoke(
+      { jobId, locality: job.locality ?? "unknown" },
+      { configurable: { thread_id: jobId } },
+    );
+    await prisma.pipelineJob.update({
+      where: { id: jobId },
+      data: { status: "completed", completedAt: new Date() },
+    });
+  } catch (err) {
+    await prisma.pipelineJob.update({
+      where: { id: jobId },
+      data: { status: "failed", errorLog: String(err) },
+    });
+    throw err;
+  }
+}
+
+export async function startWorker(): Promise<Worker> {
+  const config = loadConfig();
+  const prisma = getPrisma(config.databaseUrl);
+  const checkpointer = await RedisSaver.fromUrl(config.redisUrl);
+  const connection = new IORedis(config.redisUrl, { maxRetriesPerRequest: null });
+
+  const worker = new Worker<PipelineJobData>(
+    PIPELINE_QUEUE,
+    async (job) => runPipelineJob(job.data.jobId, { prisma, config, checkpointer }),
+    { connection, concurrency: 1 },
+  );
+  worker.on("failed", (job, err) =>
+    console.error(`[worker] job ${job?.data.jobId} failed:`, err.message),
+  );
+  console.log("[worker] listening on queue:", PIPELINE_QUEUE);
+  return worker;
+}
+
+const isMain = process.argv[1]?.endsWith("index.js");
+if (isMain) {
+  startWorker().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

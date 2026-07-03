@@ -1,0 +1,7 @@
+node_modules
+**/node_modules
+**/dist
+sites
+.git
+test-results
+playwright-report
