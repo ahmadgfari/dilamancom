@@ -94,6 +94,15 @@ describe("api", () => {
     expect(res.json().childJobs).toEqual([]);
   });
 
+  it("GET returns child build jobs with correct shape for a discovery job", async () => {
+    const deps = makeDeps();
+    deps.jobs.set("parent-id", { id: "parent-id", jobType: "discovery", status: "queued" });
+    deps.jobs.set("child-1", { id: "child-1", jobType: "build", status: "queued", parentJobId: "parent-id" });
+    const app = buildApp(deps);
+    const res = await app.inject({ method: "GET", url: "/api/v1/jobs/parent-id" });
+    expect(res.json().childJobs).toEqual([{ id: "child-1", status: "queued" }]);
+  });
+
   it("GET /health responds ok", async () => {
     const app = buildApp(makeDeps());
     const res = await app.inject({ method: "GET", url: "/health" });
