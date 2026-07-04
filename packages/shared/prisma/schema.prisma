@@ -71,6 +71,7 @@ model GeneratedSite {
   cdnStatus               String    @default("pending") @map("cdn_status")
   imageCount              Int       @default(0) @map("image_count")
   totalImageKb            Int       @default(0) @map("total_image_kb")
+  llmTokens               Int?      @map("llm_tokens")
   lcpMs                   Int?      @map("lcp_ms")
   lighthousePerformance   Int?      @map("lighthouse_performance")
   lighthouseAccessibility Int?      @map("lighthouse_accessibility")

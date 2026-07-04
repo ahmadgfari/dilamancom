@@ -23,6 +23,9 @@ export interface PipelineRepo {
     slug: string;
     buildPath: string;
     designToken: DesignToken;
+    imageCount: number;
+    totalImageKb: number;
+    llmTokens: number;
   }): Promise<string>;
   logOutreach(input: {
     businessId: string;

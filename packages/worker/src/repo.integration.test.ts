@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { getPrisma, type BusinessBundle } from "@dilaman/shared";
+import { getPrisma, FIXTURE_DESIGN_TOKEN, type BusinessBundle } from "@dilaman/shared";
 import { PrismaRepo } from "./repo.js";
 
 const DB = "postgresql://dilaman:dilaman@localhost:5432/dilaman";
@@ -84,5 +84,21 @@ describe("PrismaRepo.upsertBusiness (integration)", () => {
     expect(updated.address).toBe("Jl. Ir. H. Juanda No. 99, Dago, Bandung");
     expect(updated.hours).toEqual({ senin_sabtu: "08.00–20.00" });
     expect(Number(updated.qualityScore)).toBeCloseTo(0.7, 2);
+  });
+
+  it("persists image + token metrics on saveSite", async () => {
+    const biz = await prisma.business.create({
+      data: { placeId: "metrics-place", name: "M", category: "restaurant", locality: "bandung-dago", phone: "+6281234567890" },
+    });
+    const job = await prisma.pipelineJob.create({ data: { status: "building", jobType: "build", businessId: biz.id } });
+    const repo = new PrismaRepo(prisma);
+    const siteId = await repo.saveSite({
+      businessId: biz.id, jobId: job.id, slug: "metrics-site", buildPath: "/sites/metrics-site",
+      designToken: FIXTURE_DESIGN_TOKEN, imageCount: 3, totalImageKb: 87, llmTokens: 1234,
+    });
+    const site = await prisma.generatedSite.findUniqueOrThrow({ where: { id: siteId } });
+    expect(site.imageCount).toBe(3);
+    expect(site.totalImageKb).toBe(87);
+    expect(site.llmTokens).toBe(1234);
   });
 });

@@ -91,6 +91,10 @@ const webBuilderNode: AgentFn = async (state, deps) => {
     slug: state.bundle.slug,
     buildPath,
     designToken: state.designToken,
+    // TODO(Task 13): meter real image/token metrics from the web builder node.
+    imageCount: 0,
+    totalImageKb: 0,
+    llmTokens: 0,
   });
   return { siteId, buildPath };
 };
