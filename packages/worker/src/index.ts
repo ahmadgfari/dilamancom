@@ -21,10 +21,10 @@ import { GooglePlacesProvider } from "./places/google.js";
 import type { PlacesProvider } from "./places/types.js";
 import { runScouter } from "./agents/scouter.js";
 
-function makeLlm(config: Config): LlmClient {
+export function makeLlm(config: Config, opts: { timeoutMs?: number } = {}): LlmClient {
   return config.llmProvider === "fake"
     ? new FakeLlmClient()
-    : new GeminiClient(new GoogleGenAI({ apiKey: config.geminiApiKey }));
+    : new GeminiClient(new GoogleGenAI({ apiKey: config.geminiApiKey }), { timeoutMs: opts.timeoutMs });
 }
 
 function makePlaces(config: Config): PlacesProvider {
@@ -99,7 +99,12 @@ export async function runBuildJob(
     if (!job.businessId) throw new Error(`build job ${jobId} has no businessId`);
     const { lead, placeId } = await repo.loadBusinessLead(job.businessId);
 
-    const webBuilder = config.llmProvider === "fake" ? new FakeWebBuilder() : new GeminiWebBuilder(llm);
+    // The web builder gets its own GeminiClient (rather than reusing the shared `llm`) so
+    // opts.webBuilderTimeoutMs can bound its (typically slower, whole-page-generation) calls
+    // independently of the default LLM timeout used elsewhere in the graph.
+    const webBuilder = config.llmProvider === "fake"
+      ? new FakeWebBuilder()
+      : new GeminiWebBuilder(makeLlm(config, { timeoutMs: opts.webBuilderTimeoutMs }));
 
     const graph = buildGraph(
       {

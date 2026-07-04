@@ -91,7 +91,7 @@ describe("discovery fan-out (integration, fakes)", () => {
     expect(await prisma.pipelineJob.count({ where: { parentJobId: discovery.id } })).toBe(0);
   }, 30_000);
 
-  it("a single build job failing does not affect siblings (independent try/catch)", async () => {
+  it("build job with missing businessId fails", async () => {
     const parent = await prisma.pipelineJob.create({ data: { status: "completed", jobType: "discovery", locality: "bandung-dago" } });
     const orphan = await prisma.pipelineJob.create({ data: { status: "queued", jobType: "build", parentJobId: parent.id } });
     // build job with no businessId → throws, marked failed, no throw escapes to siblings
