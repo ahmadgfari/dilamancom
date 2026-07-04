@@ -44,3 +44,21 @@ describe("loadConfig", () => {
     expect(() => loadConfig(rest)).toThrow(/DATABASE_URL/);
   });
 });
+
+const BASE = {
+  DATABASE_URL: "postgresql://x", REDIS_URL: "redis://x", GEMINI_API_KEY: "k",
+};
+
+describe("loadConfig imageSource", () => {
+  it("defaults imageSource to fake when IMAGE_SOURCE is unset", () => {
+    expect(loadConfig(BASE as NodeJS.ProcessEnv).imageSource).toBe("fake");
+  });
+
+  it("parses IMAGE_SOURCE=google", () => {
+    expect(loadConfig({ ...BASE, IMAGE_SOURCE: "google" } as NodeJS.ProcessEnv).imageSource).toBe("google");
+  });
+
+  it("rejects an invalid IMAGE_SOURCE", () => {
+    expect(() => loadConfig({ ...BASE, IMAGE_SOURCE: "bunnycdn" } as NodeJS.ProcessEnv)).toThrow();
+  });
+});
