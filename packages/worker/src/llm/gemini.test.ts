@@ -40,4 +40,29 @@ describe("GeminiClient", () => {
     const client = new GeminiClient(makeAi({ generateContent: vi.fn(async () => ({})) }));
     await expect(client.generate("p", { model: "gemini-2.5-pro", temperature: 0.2 })).resolves.toBe("");
   });
+
+  it("rejects when generateContent never resolves before timeoutMs elapses", async () => {
+    const generateContent = vi.fn(() => new Promise(() => {}));
+    const client = new GeminiClient(makeAi({ generateContent }), { timeoutMs: 50 });
+    await expect(client.generate("p", { model: "gemini-2.5-pro", temperature: 0.2 })).rejects.toThrow(
+      /timed out/i,
+    );
+  });
+
+  it("logs prompt/output/total token counts from usageMetadata", async () => {
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const generateContent = vi.fn(async () => ({
+        text: "hi",
+        usageMetadata: { promptTokenCount: 12, candidatesTokenCount: 34, totalTokenCount: 46 },
+      }));
+      const client = new GeminiClient(makeAi({ generateContent }));
+      await client.generate("p", { model: "gemini-2.5-pro", temperature: 0.2 });
+      expect(logSpy).toHaveBeenCalledWith(
+        expect.stringContaining("prompt=12 output=34 total=46"),
+      );
+    } finally {
+      logSpy.mockRestore();
+    }
+  });
 });

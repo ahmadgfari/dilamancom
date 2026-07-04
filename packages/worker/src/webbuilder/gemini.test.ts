@@ -44,6 +44,7 @@ describe("GeminiWebBuilder", () => {
     await expect(new GeminiWebBuilder(llm).generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN)).rejects.toBeInstanceOf(
       MalformedOutputError,
     );
+    expect(llm.generate).toHaveBeenCalledTimes(1);
   });
 });
 
