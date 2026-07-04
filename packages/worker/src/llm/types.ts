@@ -12,3 +12,4 @@ export interface UsageLlmClient extends LlmClient {
 export const LLM_TAG_SCOUTER = "[[agent:scouter]]";
 export const LLM_TAG_RESEARCHER = "[[agent:researcher]]";
 export const LLM_TAG_ORCHESTRATOR = "[[agent:orchestrator]]";
+export const LLM_TAG_DESIGN_BUILDER = "[[agent:design_builder]]";
