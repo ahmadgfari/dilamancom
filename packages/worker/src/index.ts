@@ -11,8 +11,7 @@ import {
 import { buildGraph } from "./graph.js";
 import { PrismaRepo } from "./repo.js";
 import { DiskSiteWriter } from "./sites.js";
-import { GeminiWebBuilder } from "./webbuilder/gemini.js";
-import { FakeWebBuilder } from "./webbuilder/fake.js";
+import { WebBuilder } from "./webbuilder/builder.js";
 import { GeminiClient } from "./llm/gemini.js";
 import { FakeLlmClient } from "./llm/fake.js";
 import type { LlmClient, UsageLlmClient } from "./llm/types.js";
@@ -109,12 +108,11 @@ export async function runBuildJob(
     if (!job.businessId) throw new Error(`build job ${jobId} has no businessId`);
     const { lead, placeId } = await repo.loadBusinessLead(job.businessId);
 
-    // The web builder gets its own GeminiClient (rather than reusing the shared `llm`) so
-    // opts.webBuilderTimeoutMs can bound its (typically slower, whole-page-generation) calls
-    // independently of the default LLM timeout used elsewhere in the graph.
-    const webBuilder = config.llmProvider === "fake"
-      ? new FakeWebBuilder()
-      : new GeminiWebBuilder(makeLlm(config, { timeoutMs: opts.webBuilderTimeoutMs }));
+    // The web builder gets its own LLM (fake or Gemini-with-timeout) so opts.webBuilderTimeoutMs
+    // can bound its (slower, whole-page) calls independently of the graph's default LLM.
+    const webLlm = makeLlm(config, { timeoutMs: opts.webBuilderTimeoutMs });
+    const imageSource = makeImageSource(config);
+    const webBuilder = new WebBuilder(webLlm, imageSource);
 
     const graph = buildGraph(
       {
@@ -123,7 +121,7 @@ export async function runBuildJob(
         repo,
         llm,
         places,
-        imageSource: makeImageSource(config),
+        imageSource,
         paletteExtractor: new VibrantPaletteExtractor(),
         onStep: async (agent, status) => {
           await prisma.pipelineJob.update({ where: { id: jobId }, data: { status, currentAgent: agent } });

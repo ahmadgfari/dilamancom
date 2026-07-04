@@ -14,8 +14,13 @@ const HTML = "<!DOCTYPE html><html><body><h1>site</h1></body></html>";
 
 function makeDeps(overrides: Partial<AgentDeps> = {}): AgentDeps {
   return {
-    webBuilder: { generate: vi.fn(async () => HTML) },
-    siteWriter: { write: vi.fn(async (slug: string) => `/sites/${slug}`) },
+    webBuilder: {
+      generate: vi.fn(async () => ({ html: HTML, imageCount: 3, totalImageKb: 50, tokens: 900 })),
+    },
+    siteWriter: {
+      write: vi.fn(async (slug: string) => `/sites/${slug}`),
+      dirFor: vi.fn(async (slug: string) => `/sites/${slug}`),
+    },
     repo: {
       upsertBusiness: vi.fn(async () => "biz-1"),
       slugExists: vi.fn(async () => false),
@@ -105,5 +110,17 @@ describe("build graph", () => {
   it("maps agents to PRD job statuses", () => {
     expect(AGENT_STATUS.webBuilder).toBe("building");
     expect(AGENT_STATUS.salesAgent).toBe("sales_outreach");
+  });
+
+  it("persists image + token metrics (design + web) via saveSite", async () => {
+    const deps = makeDeps();
+    const graph = buildGraph(deps, new MemorySaver());
+    await graph.invoke(
+      { jobId: "job-m", businessId: "biz-1", placeId: "fixture-place-id-bu-imas", lead: leadFor("fixture-place-id-bu-imas", "Warung Nasi Bu Imas") },
+      { configurable: { thread_id: "job-m" } },
+    );
+    expect(deps.repo.saveSite).toHaveBeenCalledWith(
+      expect.objectContaining({ imageCount: 3, totalImageKb: 50, llmTokens: 900 }), // designTokens=0 (fake) + 900
+    );
   });
 });

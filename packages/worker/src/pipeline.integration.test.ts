@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getPrisma, type Config, type BuildJobData } from "@dilaman/shared";
@@ -66,6 +66,22 @@ describe("discovery fan-out (integration, fakes)", () => {
 
     const sites = await prisma.generatedSite.findMany();
     expect(sites).toHaveLength(6); // human_review business produced no site
+
+    // Task 13: the full WebBuilder (real sharp image pipeline + Tailwind compile) is wired
+    // in, not the old SP0 spike — so every persisted site must carry REAL metrics, not the
+    // 0-shim, and the site directory must actually contain the compiled HTML + hero webp files.
+    for (const site of sites) {
+      expect(site.imageCount).toBe(3); // FakeImageSource fixture -> writeHeroImages produces 3 sizes
+      expect(site.totalImageKb).toBeGreaterThan(0);
+      expect(site.llmTokens).toBe(0); // FakeLlmClient.generateWithUsage reports 0 tokens (fake, zero-cost)
+
+      const html = await readFile(join(site.buildPath, "index.html"), "utf8");
+      expect(html).toContain("<style>"); // Tailwind-compiled critical CSS inlined
+      expect(html).toContain("application/ld+json");
+
+      const imageFiles = await readdir(join(site.buildPath, "images"));
+      expect(imageFiles.sort()).toEqual(["hero-1200.webp", "hero-400.webp", "hero-800.webp"]);
+    }
 
     // valid-business hit rate (PRD G6): proceed / (proceed + human_review) >= 0.85
     const hitRate = completed.length / built.length;

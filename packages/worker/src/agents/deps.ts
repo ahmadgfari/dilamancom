@@ -7,11 +7,16 @@ import type { ImageSource } from "../images/types.js";
 import type { PaletteExtractor } from "../images/palette.js";
 
 export interface WebBuilder {
-  generate(bundle: BusinessBundle, token: DesignToken): Promise<string>;
+  generate(
+    bundle: BusinessBundle,
+    token: DesignToken,
+    ctx: { outDir: string },
+  ): Promise<{ html: string; imageCount: number; totalImageKb: number; tokens: number }>;
 }
 
 export interface SiteWriter {
   write(slug: string, html: string): Promise<string>;
+  dirFor(slug: string): Promise<string>;
 }
 
 export interface PipelineRepo {

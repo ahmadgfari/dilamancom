@@ -75,7 +75,6 @@ const designBuilderNode: AgentFn = async (state, deps) => {
     imageSource: deps.imageSource,
     paletteExtractor: deps.paletteExtractor,
   });
-  // NOTE: direct set — must become additive (state.designTokens + tokens) once Task 13's webBuilder also meters tokens
   return { designToken: token, designTokens: tokens };
 };
 
@@ -83,7 +82,10 @@ const webBuilderNode: AgentFn = async (state, deps) => {
   if (!state.bundle || !state.designToken || !state.businessId) {
     throw new Error("webBuilder requires bundle, designToken and businessId in state");
   }
-  const html = await deps.webBuilder.generate(state.bundle, state.designToken);
+  const outDir = await deps.siteWriter.dirFor(state.bundle.slug);
+  const { html, imageCount, totalImageKb, tokens } = await deps.webBuilder.generate(
+    state.bundle, state.designToken, { outDir },
+  );
   const buildPath = await deps.siteWriter.write(state.bundle.slug, html);
   const siteId = await deps.repo.saveSite({
     businessId: state.businessId,
@@ -91,10 +93,9 @@ const webBuilderNode: AgentFn = async (state, deps) => {
     slug: state.bundle.slug,
     buildPath,
     designToken: state.designToken,
-    // TODO(Task 13): meter real image/token metrics from the web builder node.
-    imageCount: 0,
-    totalImageKb: 0,
-    llmTokens: 0,
+    imageCount,
+    totalImageKb,
+    llmTokens: state.designTokens + tokens,
   });
   return { siteId, buildPath };
 };
