@@ -73,6 +73,41 @@ describe("runOrchestrator", () => {
     void midScraped;
   });
 
+  it("does not call reResearch on human_review (score < 0.4)", async () => {
+    const d = deps();
+    const r = await runOrchestrator({ lead: { ...LEAD, name: "Warung Sepi" }, profile: FAKE_PROFILE, scraped: EMPTY }, d);
+    expect(r.decision).toBe("human_review");
+    expect(d.reResearch).not.toHaveBeenCalled();
+  });
+
+  it("score exactly 0.70 (photo+phone+address, no rating/reviews) proceeds WITHOUT retry", async () => {
+    // 0.3 (photo) + 0.2 (phone) + 0.2 (address) = 0.70; rating=0, reviewCount=0 keep the other two terms at 0.
+    const boundary07: ScrapedData = {
+      ...EMPTY, mainPhotoUrl: "https://photo", phone: "+62811", address: "Jl. X",
+      rating: 0, reviewCount: 0,
+    };
+    expect(computeQualityScore(boundary07)).toBeCloseTo(0.7, 3);
+    const d = deps();
+    const r = await runOrchestrator({ lead: LEAD, profile: FAKE_PROFILE, scraped: boundary07 }, d);
+    expect(r.qualityScore).toBeCloseTo(0.7, 3);
+    expect(r.decision).toBe("proceed");
+    expect(d.reResearch).not.toHaveBeenCalled();
+  });
+
+  it("score exactly 0.40 (phone+address only) retries once then proceeds", async () => {
+    // 0.2 (phone) + 0.2 (address) = 0.40; no photo, rating=0, reviewCount=0.
+    const boundary04: ScrapedData = {
+      ...EMPTY, mainPhotoUrl: null, phone: "+62811", address: "Jl. X",
+      rating: 0, reviewCount: 0,
+    };
+    expect(computeQualityScore(boundary04)).toBeCloseTo(0.4, 3);
+    const d = deps();
+    const r = await runOrchestrator({ lead: LEAD, profile: FAKE_PROFILE, scraped: boundary04 }, d);
+    expect(r.qualityScore).toBeCloseTo(0.4, 3);
+    expect(d.reResearch).toHaveBeenCalledOnce();
+    expect(r.decision).toBe("proceed");
+  });
+
   it("calls the LLM with the exact Gemini Pro model/temperature", async () => {
     const llm: LlmClient = { generate: vi.fn(async () => FAKE_ORCHESTRATOR_DESCRIPTION) };
     await runOrchestrator({ lead: LEAD, profile: FAKE_PROFILE, scraped: FULL }, deps({ llm }));
