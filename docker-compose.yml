@@ -28,7 +28,11 @@ services:
       DATABASE_URL: postgresql://dilaman:dilaman@postgres:5432/dilaman
       REDIS_URL: redis://redis:6379
       GEMINI_API_KEY: ${GEMINI_API_KEY:-dummy}
-      FAKE_GEMINI: ${FAKE_GEMINI:-0}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-dummy}
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      PLACES_PROVIDER: ${PLACES_PROVIDER:-fake}
+      SCOUTER_MAX_RESULTS: ${SCOUTER_MAX_RESULTS:-10}
+      SCOUTER_TARGET_PLACE_ID: ${SCOUTER_TARGET_PLACE_ID:-}
       SITES_DIR: /srv/sites
       PORT: "3000"
     ports: ["3000:3000"]
