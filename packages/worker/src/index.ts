@@ -1,6 +1,7 @@
 import { Worker } from "bullmq";
 import { Redis as IORedis } from "ioredis";
 import { GoogleGenAI } from "@google/genai";
+import { Client } from "@googlemaps/google-maps-services-js";
 import type { BaseCheckpointSaver } from "@langchain/langgraph";
 import { RedisSaver } from "@langchain/langgraph-checkpoint-redis";
 import {
@@ -15,6 +16,8 @@ import { FakeWebBuilder } from "./webbuilder/fake.js";
 import { GeminiClient } from "./llm/gemini.js";
 import { FakeLlmClient } from "./llm/fake.js";
 import type { LlmClient } from "./llm/types.js";
+import { FakePlacesProvider } from "./places/fake.js";
+import { GooglePlacesProvider } from "./places/google.js";
 
 export async function runPipelineJob(
   jobId: string,
@@ -36,12 +39,18 @@ export async function runPipelineJob(
         });
   const webBuilder =
     config.llmProvider === "fake" ? new FakeWebBuilder() : new GeminiWebBuilder(llm);
+  const places =
+    config.placesProvider === "fake"
+      ? new FakePlacesProvider({ targetPlaceId: config.scouterTargetPlaceId })
+      : new GooglePlacesProvider(new Client(), config.googleMapsApiKey ?? "");
 
   const graph = buildGraph(
     {
       webBuilder,
       siteWriter: new DiskSiteWriter(config.sitesDir),
       repo: new PrismaRepo(prisma),
+      llm,
+      places,
       onStep: async (agent, status) => {
         await prisma.pipelineJob.update({
           where: { id: jobId },
@@ -58,8 +67,9 @@ export async function runPipelineJob(
   });
 
   try {
+    // NOTE: seed is repaired in Task 13 (runBuildJob loads businessId/placeId/lead from the DB).
     await graph.invoke(
-      { jobId, locality: job.locality ?? "unknown" },
+      { jobId, businessId: job.businessId ?? "", placeId: "", lead: null },
       { configurable: { thread_id: jobId } },
     );
     await prisma.pipelineJob.update({

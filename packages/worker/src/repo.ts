@@ -30,6 +30,11 @@ export class PrismaRepo implements PipelineRepo {
     return b.id;
   }
 
+  async slugExists(slug: string): Promise<boolean> {
+    const count = await this.prisma.generatedSite.count({ where: { slug } });
+    return count > 0;
+  }
+
   async saveSite(input: {
     businessId: string;
     jobId: string;
