@@ -25,3 +25,13 @@ describe("FakeLlmClient", () => {
     await expect(new FakeLlmClient().generate("no tag here", OPTS)).rejects.toThrow(/no canned response/i);
   });
 });
+
+describe("FakeLlmClient.generateWithUsage", () => {
+  it("returns the canned text with zero tokens", async () => {
+    const out = await new FakeLlmClient().generateWithUsage(
+      `${LLM_TAG_SCOUTER}\nfilter`, { model: "gemini-2.5-flash", temperature: 0.1 },
+    );
+    expect(out.totalTokens).toBe(0);
+    expect(out.text).toContain("keep");
+  });
+});
