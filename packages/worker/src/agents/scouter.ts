@@ -9,6 +9,12 @@ Filter the candidate businesses below. Exclude any that already have an active w
 Never fabricate data. Respond with ONLY a JSON object {"keep": ["<place_id>", ...]}
 listing the place_id of every business to keep.`;
 
+export class ScouterParseError extends Error {
+  constructor(public readonly raw: string) {
+    super("Scouter: LLM keep-response was not valid JSON");
+  }
+}
+
 export function buildScouterPrompt(leads: PlaceLead[]): string {
   return [LLM_TAG_SCOUTER, SCOUTER_ROLE, "", "## Candidates", JSON.stringify(leads, null, 2)].join("\n");
 }
@@ -22,7 +28,13 @@ export async function runScouter(
     model: "gemini-2.5-flash",
     temperature: 0.1,
   });
-  const keep = new Set<string>((JSON.parse(raw).keep ?? []) as string[]);
+  let parsed: { keep?: string[] };
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new ScouterParseError(raw);
+  }
+  const keep = new Set<string>(parsed.keep ?? []);
 
   const survivors: BusinessLead[] = [];
   for (const c of candidates) {

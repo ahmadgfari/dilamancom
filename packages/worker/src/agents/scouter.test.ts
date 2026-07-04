@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { runScouter, buildScouterPrompt } from "./scouter.js";
+import { runScouter, buildScouterPrompt, ScouterParseError } from "./scouter.js";
 import { FakePlacesProvider } from "../places/fake.js";
 import { FakeLlmClient } from "../llm/fake.js";
 import { LLM_TAG_SCOUTER } from "../llm/types.js";
@@ -49,5 +49,17 @@ describe("runScouter", () => {
     const llm: LlmClient = { generate: vi.fn(async () => JSON.stringify({ keep: ["np1"] })) };
     const leads = await runScouter({ locality: "bandung-dago" }, { places: places as any, llm, maxResults: 10 });
     expect(leads).toHaveLength(0);
+    expect(llm.generate).toHaveBeenCalledWith(
+      expect.any(String),
+      { model: "gemini-2.5-flash", temperature: 0.1 },
+    );
+  });
+
+  it("throws ScouterParseError on malformed LLM response", async () => {
+    const places = new FakePlacesProvider();
+    const llm = { generate: vi.fn(async () => "not json at all") };
+    await expect(
+      runScouter({ locality: "bandung-dago" }, { places, llm, maxResults: 10 }),
+    ).rejects.toBeInstanceOf(ScouterParseError);
   });
 });
