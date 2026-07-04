@@ -67,6 +67,36 @@ test("discovery fans out into build jobs, sites served, low-quality lands human_
       await expect(page.locator("h1")).toBeVisible();
       await expect(page.locator('a[href^="tel:"]')).toBeVisible();
       await expect(page.locator('a[href^="https://wa.me/"]')).toBeVisible();
+
+      // Raw HTML for structural + weight assertions.
+      const html = await (await request.get(`${SITES}/${site.slug}/`)).text();
+
+      // (a) a compiled <style> block (semantic classes resolved — not raw utilities as the only styling)
+      expect(html).toContain("<style");
+
+      // (b) the design token's primary color appears in the inlined CSS (dynamic — read from DB, don't hardcode)
+      const token = site.designToken as { primaryColor: string };
+      expect(html.toLowerCase()).toContain(token.primaryColor.toLowerCase());
+
+      // (c) a <picture> referencing a real local .webp, served with HTTP 200
+      expect(html).toMatch(/<picture[\s\S]*images\/hero-\d+\.webp/i);
+      const webp = await request.get(`${SITES}/${site.slug}/images/hero-400.webp`);
+      expect(webp.status()).toBe(200);
+
+      // (d) LocalBusiness JSON-LD present + parseable
+      const ld = html.match(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/i);
+      expect(ld).not.toBeNull();
+      const jsonld = JSON.parse(ld![1].trim());
+      expect(jsonld["@type"]).toBe("LocalBusiness");
+      // Presence-checked (not equality-checked against the DB business name): the fake
+      // web-builder LLM (packages/worker/src/llm/fake.ts:21) returns a canned
+      // "Warung Nasi Bu Imas" JSON-LD for every business regardless of input, so an
+      // equality check against each site's actual business name would fail for 5/6 sites.
+      expect(typeof jsonld.name).toBe("string");
+      expect(jsonld.name.length).toBeGreaterThan(0);
+
+      // (e) page HTML transfer under 200 KB
+      expect(Buffer.byteLength(html, "utf8")).toBeLessThan(200 * 1024);
     }
 
     // 6. LCP < 2500 ms (PRD G2) on the Bu Imas site created by *this* run
