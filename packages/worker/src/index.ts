@@ -25,7 +25,7 @@ export async function runPipelineJob(
   const { prisma, config } = opts;
   const job = await prisma.pipelineJob.findUniqueOrThrow({ where: { id: jobId } });
 
-  const webBuilder = config.fakeGemini
+  const webBuilder = config.llmProvider === "fake"
     ? new FakeWebBuilder()
     : new GeminiWebBuilder(new GoogleGenAI({ apiKey: config.geminiApiKey }), {
         timeoutMs: opts.webBuilderTimeoutMs,

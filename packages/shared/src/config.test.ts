@@ -11,13 +11,32 @@ describe("loadConfig", () => {
   it("loads required vars and applies defaults", () => {
     const c = loadConfig(base);
     expect(c.databaseUrl).toBe(base.DATABASE_URL);
-    expect(c.fakeGemini).toBe(false);
     expect(c.sitesDir).toBe("./sites");
     expect(c.port).toBe(3000);
   });
 
-  it("parses FAKE_GEMINI=1 as true", () => {
-    expect(loadConfig({ ...base, FAKE_GEMINI: "1" }).fakeGemini).toBe(true);
+  it("defaults llmProvider and placesProvider to fake", () => {
+    const c = loadConfig(base);
+    expect(c.llmProvider).toBe("fake");
+    expect(c.placesProvider).toBe("fake");
+    expect(c.scouterMaxResults).toBe(10);
+    expect(c.scouterTargetPlaceId).toBeUndefined();
+  });
+
+  it("reads provider knobs from env", () => {
+    const c = loadConfig({
+      ...base,
+      LLM_PROVIDER: "gemini",
+      PLACES_PROVIDER: "google",
+      SCOUTER_MAX_RESULTS: "3",
+      SCOUTER_TARGET_PLACE_ID: "ChIJxyz",
+      GOOGLE_MAPS_API_KEY: "maps-key",
+    });
+    expect(c.llmProvider).toBe("gemini");
+    expect(c.placesProvider).toBe("google");
+    expect(c.scouterMaxResults).toBe(3);
+    expect(c.scouterTargetPlaceId).toBe("ChIJxyz");
+    expect(c.googleMapsApiKey).toBe("maps-key");
   });
 
   it("throws on missing DATABASE_URL", () => {

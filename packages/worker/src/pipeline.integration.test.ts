@@ -31,7 +31,9 @@ describe("runPipelineJob (integration, FAKE_GEMINI)", () => {
         databaseUrl: DB,
         redisUrl: "redis://localhost:6379",
         geminiApiKey: "unused",
-        fakeGemini: true,
+        llmProvider: "fake",
+        placesProvider: "fake",
+        scouterMaxResults: 10,
         sitesDir,
         port: 3000,
       },
@@ -65,7 +67,9 @@ describe("runPipelineJob (integration, FAKE_GEMINI)", () => {
           databaseUrl: DB,
           redisUrl: "redis://localhost:6379",
           geminiApiKey: "unused",
-          fakeGemini: false, // real builder with dummy key → Gemini call fails
+          llmProvider: "gemini", // real builder with dummy key → Gemini call fails
+          placesProvider: "fake",
+          scouterMaxResults: 10,
           sitesDir,
           port: 3000,
         },
