@@ -23,6 +23,7 @@ export const FIXTURE_BUNDLE: BusinessBundle = {
     phone: "+6281234567890",
     websiteStatus: "none",
     mainPhotoUrl: null,
+    photoRef: "fake-photo",
     hours: { senin_sabtu: "08.00–21.00", minggu: "09.00–20.00" },
     rating: 4.6,
     reviewCount: 214,

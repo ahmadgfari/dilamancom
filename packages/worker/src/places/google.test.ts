@@ -70,4 +70,24 @@ describe("GooglePlacesProvider", () => {
     await expect(provider.search("bandung-dago")).resolves.toEqual([]);
     expect(textSearch).toHaveBeenCalledTimes(2);
   });
+
+  it("maps the first photo_reference to photoRef", async () => {
+    const client = {
+      textSearch: async () => ({ data: { results: [] } }),
+      placeDetails: async () => ({
+        data: { result: { name: "X", photos: [{ photo_reference: "REF-123" }, { photo_reference: "REF-456" }] } },
+      }),
+    };
+    const d = await new GooglePlacesProvider(client as never, "key").details("p1");
+    expect(d.photoRef).toBe("REF-123");
+  });
+
+  it("returns null photoRef when there are no photos", async () => {
+    const client = {
+      textSearch: async () => ({ data: { results: [] } }),
+      placeDetails: async () => ({ data: { result: { name: "X" } } }),
+    };
+    const d = await new GooglePlacesProvider(client as never, "key").details("p1");
+    expect(d.photoRef).toBeNull();
+  });
 });

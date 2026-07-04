@@ -11,6 +11,7 @@ export async function runScraper(
     phone: d.phone,
     websiteStatus: d.website ? "active" : "none",
     mainPhotoUrl: d.mainPhotoUrl,
+    photoRef: d.photoRef,
     hours: d.hours,
     rating: d.rating,
     reviewCount: d.reviewCount,

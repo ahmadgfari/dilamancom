@@ -41,7 +41,7 @@ describe("place provider schemas", () => {
   it("parses a PlaceDetails", () => {
     const d = PlaceDetailsSchema.parse({
       placeId: "p1", name: "Kopi Arjuna", phone: "+628111", website: null,
-      mainPhotoUrl: null, hours: null, rating: 4.4, reviewCount: 88,
+      mainPhotoUrl: null, photoRef: null, hours: null, rating: 4.4, reviewCount: 88,
       lat: -6.88, lng: 107.61, address: "Jl. Dago",
     });
     expect(d.rating).toBe(4.4);
