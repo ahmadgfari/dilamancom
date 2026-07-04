@@ -25,7 +25,22 @@ export class PrismaRepo implements PipelineRepo {
         hours: bundle.scraped.hours ?? undefined,
         qualityScore: bundle.qualityScore,
       },
-      update: { name: bundle.lead.name, qualityScore: bundle.qualityScore },
+      update: {
+        name: bundle.lead.name,
+        category: bundle.lead.category,
+        locality: bundle.lead.locality,
+        phone: bundle.lead.phone,
+        gmbUrl: bundle.lead.gmbUrl,
+        hasWebsite: bundle.lead.hasWebsite ?? false,
+        rating: bundle.scraped.rating,
+        reviewCount: bundle.scraped.reviewCount,
+        mainPhotoUrl: bundle.scraped.mainPhotoUrl,
+        lat: bundle.scraped.lat,
+        lng: bundle.scraped.lng,
+        address: bundle.scraped.address,
+        hours: bundle.scraped.hours ?? undefined,
+        qualityScore: bundle.qualityScore,
+      },
     });
     return b.id;
   }
