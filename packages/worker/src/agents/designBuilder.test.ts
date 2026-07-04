@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { FIXTURE_BUNDLE } from "@dilaman/shared";
 import {
   pickTemplate, fontsFor, runDesignBuilder, DesignBuilderParseError, buildDesignBuilderPrompt,
+  DEFAULT_PALETTES,
 } from "./designBuilder.js";
 import { LLM_TAG_DESIGN_BUILDER } from "../llm/types.js";
 import { FakeLlmClient } from "../llm/fake.js";
@@ -45,6 +46,14 @@ describe("buildDesignBuilderPrompt", () => {
   });
 });
 
+describe("DEFAULT_PALETTES", () => {
+  it("every default palette meets WCAG AA text/background contrast >= 4.5:1", () => {
+    for (const [template, p] of Object.entries(DEFAULT_PALETTES)) {
+      expect(contrastRatio(p.text, p.background), `template ${template}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
 describe("runDesignBuilder", () => {
   it("produces a valid DesignToken with a WCAG-AA palette from the photo", async () => {
     const { token, tokens } = await runDesignBuilder(FIXTURE_BUNDLE, deps());
@@ -68,6 +77,21 @@ describe("runDesignBuilder", () => {
     const noPhoto = { ...FIXTURE_BUNDLE, scraped: { ...FIXTURE_BUNDLE.scraped, photoRef: null } };
     const { token } = await runDesignBuilder(noPhoto, deps());
     expect(token.primaryColor).toBe("#8c3b1b"); // DEFAULT_PALETTES.restaurant.primary
+  });
+
+  it("falls back to the template default palette when image fetch/extract throws", async () => {
+    const llm = new FakeLlmClient();
+    const imageSource = { fetch: vi.fn(async () => { throw new Error("boom"); }) };
+    const paletteExtractor = {
+      extract: vi.fn(async () => ({
+        primary: "#000000", secondary: "#000000", accent: "#000000", background: "#000000", text: "#000000",
+      })),
+    };
+    const { token } = await runDesignBuilder(FIXTURE_BUNDLE, { llm, imageSource, paletteExtractor });
+    expect(token.primaryColor).toBe(DEFAULT_PALETTES.restaurant.primary);
+    expect(token.textColor).toBe(DEFAULT_PALETTES.restaurant.text);
+    expect(paletteExtractor.extract).not.toHaveBeenCalled();
+    expect(token.primaryColor).toMatch(/^#[0-9a-fA-F]{6}$/);
   });
 
   it("throws DesignBuilderParseError on non-JSON LLM output", async () => {
