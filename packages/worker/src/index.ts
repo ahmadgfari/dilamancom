@@ -1,12 +1,12 @@
-import { Worker } from "bullmq";
+import { Queue, Worker } from "bullmq";
 import { Redis as IORedis } from "ioredis";
 import { GoogleGenAI } from "@google/genai";
 import { Client } from "@googlemaps/google-maps-services-js";
 import type { BaseCheckpointSaver } from "@langchain/langgraph";
 import { RedisSaver } from "@langchain/langgraph-checkpoint-redis";
 import {
-  getPrisma, loadConfig, DISCOVERY_QUEUE,
-  type Config, type PrismaClient, type DiscoveryJobData,
+  getPrisma, loadConfig, DISCOVERY_QUEUE, BUILD_QUEUE,
+  type Config, type PrismaClient, type DiscoveryJobData, type BuildJobData,
 } from "@dilaman/shared";
 import { buildGraph } from "./graph.js";
 import { PrismaRepo } from "./repo.js";
@@ -18,63 +18,56 @@ import { FakeLlmClient } from "./llm/fake.js";
 import type { LlmClient } from "./llm/types.js";
 import { FakePlacesProvider } from "./places/fake.js";
 import { GooglePlacesProvider } from "./places/google.js";
+import type { PlacesProvider } from "./places/types.js";
+import { runScouter } from "./agents/scouter.js";
 
-export async function runPipelineJob(
+function makeLlm(config: Config): LlmClient {
+  return config.llmProvider === "fake"
+    ? new FakeLlmClient()
+    : new GeminiClient(new GoogleGenAI({ apiKey: config.geminiApiKey }));
+}
+
+function makePlaces(config: Config): PlacesProvider {
+  return config.placesProvider === "fake"
+    ? new FakePlacesProvider({ targetPlaceId: config.scouterTargetPlaceId })
+    : new GooglePlacesProvider(new Client(), config.googleMapsApiKey ?? "");
+}
+
+export async function runDiscoveryJob(
   jobId: string,
   opts: {
     prisma: PrismaClient;
     config: Config;
-    checkpointer?: BaseCheckpointSaver;
-    webBuilderTimeoutMs?: number;
+    places: PlacesProvider;
+    llm: LlmClient;
+    enqueueBuild: (data: BuildJobData) => Promise<void>;
   },
 ): Promise<void> {
-  const { prisma, config } = opts;
+  const { prisma, config, places, llm } = opts;
   const job = await prisma.pipelineJob.findUniqueOrThrow({ where: { id: jobId } });
-
-  const llm: LlmClient =
-    config.llmProvider === "fake"
-      ? new FakeLlmClient()
-      : new GeminiClient(new GoogleGenAI({ apiKey: config.geminiApiKey }), {
-          timeoutMs: opts.webBuilderTimeoutMs,
-        });
-  const webBuilder =
-    config.llmProvider === "fake" ? new FakeWebBuilder() : new GeminiWebBuilder(llm);
-  const places =
-    config.placesProvider === "fake"
-      ? new FakePlacesProvider({ targetPlaceId: config.scouterTargetPlaceId })
-      : new GooglePlacesProvider(new Client(), config.googleMapsApiKey ?? "");
-
-  const graph = buildGraph(
-    {
-      webBuilder,
-      siteWriter: new DiskSiteWriter(config.sitesDir),
-      repo: new PrismaRepo(prisma),
-      llm,
-      places,
-      onStep: async (agent, status) => {
-        await prisma.pipelineJob.update({
-          where: { id: jobId },
-          data: { status, currentAgent: agent },
-        });
-      },
-    },
-    opts.checkpointer,
-  );
+  const category = (job.agentState as { category?: string } | null)?.category;
+  const repo = new PrismaRepo(prisma);
 
   await prisma.pipelineJob.update({
     where: { id: jobId },
-    data: { startedAt: new Date() },
+    data: { status: "discovering", startedAt: new Date() },
   });
 
   try {
-    // NOTE: seed is repaired in Task 13 (runBuildJob loads businessId/placeId/lead from the DB).
-    await graph.invoke(
-      { jobId, businessId: job.businessId ?? "", placeId: "", lead: null },
-      { configurable: { thread_id: jobId } },
+    const leads = await runScouter(
+      { locality: job.locality ?? "unknown", category },
+      { places, llm, maxResults: config.scouterMaxResults },
     );
+    let childCount = 0;
+    for (const lead of leads) {
+      const businessId = await repo.upsertBusinessFromLead(lead);
+      const childId = await repo.createBuildJob({ businessId, parentJobId: jobId });
+      await opts.enqueueBuild({ jobId: childId });
+      childCount++;
+    }
     await prisma.pipelineJob.update({
       where: { id: jobId },
-      data: { status: "completed", completedAt: new Date() },
+      data: { status: "completed", completedAt: new Date(), agentState: { childCount } },
     });
   } catch (err) {
     await prisma.pipelineJob.update({
@@ -85,27 +78,88 @@ export async function runPipelineJob(
   }
 }
 
-export async function startWorker(): Promise<Worker> {
+export async function runBuildJob(
+  jobId: string,
+  opts: {
+    prisma: PrismaClient;
+    config: Config;
+    places: PlacesProvider;
+    llm: LlmClient;
+    checkpointer?: BaseCheckpointSaver;
+    webBuilderTimeoutMs?: number;
+  },
+): Promise<void> {
+  const { prisma, config, places, llm } = opts;
+  const job = await prisma.pipelineJob.findUniqueOrThrow({ where: { id: jobId } });
+  const repo = new PrismaRepo(prisma);
+
+  await prisma.pipelineJob.update({ where: { id: jobId }, data: { startedAt: new Date() } });
+
+  try {
+    if (!job.businessId) throw new Error(`build job ${jobId} has no businessId`);
+    const { lead, placeId } = await repo.loadBusinessLead(job.businessId);
+
+    const webBuilder = config.llmProvider === "fake" ? new FakeWebBuilder() : new GeminiWebBuilder(llm);
+
+    const graph = buildGraph(
+      {
+        webBuilder,
+        siteWriter: new DiskSiteWriter(config.sitesDir),
+        repo,
+        llm,
+        places,
+        onStep: async (agent, status) => {
+          await prisma.pipelineJob.update({ where: { id: jobId }, data: { status, currentAgent: agent } });
+        },
+      },
+      opts.checkpointer,
+    );
+
+    const result = await graph.invoke(
+      { jobId, businessId: job.businessId, placeId, lead },
+      { configurable: { thread_id: jobId } },
+    );
+    const status = result.decision === "human_review" ? "human_review" : "completed";
+    await prisma.pipelineJob.update({ where: { id: jobId }, data: { status, completedAt: new Date() } });
+  } catch (err) {
+    await prisma.pipelineJob.update({ where: { id: jobId }, data: { status: "failed", errorLog: String(err) } });
+    throw err;
+  }
+}
+
+export async function startWorkers(): Promise<Worker[]> {
   const config = loadConfig();
   const prisma = getPrisma(config.databaseUrl);
   const checkpointer = await RedisSaver.fromUrl(config.redisUrl);
   const connection = new IORedis(config.redisUrl, { maxRetriesPerRequest: null });
+  const llm = makeLlm(config);
+  const places = makePlaces(config);
 
-  const worker = new Worker<DiscoveryJobData>(
+  const buildQueue = new Queue<BuildJobData>(BUILD_QUEUE, { connection });
+  const enqueueBuild = async (data: BuildJobData) => {
+    await buildQueue.add("build", data, { attempts: 2, backoff: { type: "exponential", delay: 5_000 } });
+  };
+
+  const discoveryWorker = new Worker<DiscoveryJobData>(
     DISCOVERY_QUEUE,
-    async (job) => runPipelineJob(job.data.jobId, { prisma, config, checkpointer }),
+    async (job) => runDiscoveryJob(job.data.jobId, { prisma, config, places, llm, enqueueBuild }),
     { connection, concurrency: 1 },
   );
-  worker.on("failed", (job, err) =>
-    console.error(`[worker] job ${job?.data.jobId} failed:`, err.message),
+  const buildWorker = new Worker<BuildJobData>(
+    BUILD_QUEUE,
+    async (job) => runBuildJob(job.data.jobId, { prisma, config, places, llm, checkpointer }),
+    { connection, concurrency: 1 },
   );
-  console.log("[worker] listening on queue:", DISCOVERY_QUEUE);
-  return worker;
+
+  discoveryWorker.on("failed", (job, err) => console.error(`[discovery] job ${job?.data.jobId} failed:`, err.message));
+  buildWorker.on("failed", (job, err) => console.error(`[build] job ${job?.data.jobId} failed:`, err.message));
+  console.log("[worker] listening on queues:", DISCOVERY_QUEUE, BUILD_QUEUE);
+  return [discoveryWorker, buildWorker];
 }
 
 const isMain = process.argv[1]?.endsWith("index.js");
 if (isMain) {
-  startWorker().catch((err) => {
+  startWorkers().catch((err) => {
     console.error(err);
     process.exit(1);
   });

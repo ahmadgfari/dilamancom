@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@dilaman/shared";
-import type { BusinessBundle, DesignToken } from "@dilaman/shared";
+import { BusinessLeadSchema, type BusinessBundle, type BusinessLead, type DesignToken } from "@dilaman/shared";
 import type { PipelineRepo } from "./agents/deps.js";
 
 export class PrismaRepo implements PipelineRepo {
@@ -72,5 +72,49 @@ export class PrismaRepo implements PipelineRepo {
         status: "pending",
       },
     });
+  }
+
+  async upsertBusinessFromLead(lead: BusinessLead): Promise<string> {
+    const b = await this.prisma.business.upsert({
+      where: { placeId: lead.placeId },
+      create: {
+        placeId: lead.placeId,
+        name: lead.name,
+        category: lead.category,
+        locality: lead.locality,
+        phone: lead.phone,
+        gmbUrl: lead.gmbUrl,
+        hasWebsite: lead.hasWebsite ?? false,
+      },
+      update: { name: lead.name, phone: lead.phone },
+    });
+    return b.id;
+  }
+
+  async createBuildJob(input: { businessId: string; parentJobId: string }): Promise<string> {
+    const job = await this.prisma.pipelineJob.create({
+      data: {
+        jobType: "build",
+        status: "queued",
+        businessId: input.businessId,
+        parentJobId: input.parentJobId,
+      },
+    });
+    return job.id;
+  }
+
+  async loadBusinessLead(businessId: string): Promise<{ lead: BusinessLead; placeId: string }> {
+    const b = await this.prisma.business.findUniqueOrThrow({ where: { id: businessId } });
+    if (!b.phone || b.phone.length < 5) throw new Error(`business ${businessId} has no usable phone`);
+    const lead = BusinessLeadSchema.parse({
+      name: b.name,
+      placeId: b.placeId,
+      gmbUrl: b.gmbUrl ?? `https://maps.google.com/?cid=${b.placeId}`,
+      phone: b.phone,
+      category: b.category,
+      hasWebsite: b.hasWebsite,
+      locality: b.locality,
+    });
+    return { lead, placeId: b.placeId };
   }
 }
