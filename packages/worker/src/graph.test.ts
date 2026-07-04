@@ -11,11 +11,12 @@ import type { AgentDeps } from "./agents/deps.js";
 import type { UsageLlmClient } from "./llm/types.js";
 
 const HTML = "<!DOCTYPE html><html><body><h1>site</h1></body></html>";
+const WEB_BUILDER_TOKENS = 900;
 
 function makeDeps(overrides: Partial<AgentDeps> = {}): AgentDeps {
   return {
     webBuilder: {
-      generate: vi.fn(async () => ({ html: HTML, imageCount: 3, totalImageKb: 50, tokens: 900 })),
+      generate: vi.fn(async () => ({ html: HTML, imageCount: 3, totalImageKb: 50, tokens: WEB_BUILDER_TOKENS })),
     },
     siteWriter: {
       write: vi.fn(async (slug: string) => `/sites/${slug}`),
@@ -71,6 +72,12 @@ describe("build graph", () => {
     expect(deps.webBuilder.generate).toHaveBeenCalledOnce();
     // proves designBuilder's metered token count threads through to final graph state
     expect(result.designTokens).toBe(DESIGN_BUILDER_TOKENS);
+    // both terms of `state.designTokens + tokens` are nonzero here (42 + 900) — this is the
+    // only test that can catch a regression to a bare `tokens` in webBuilderNode's saveSite call,
+    // since every other test has one of the two terms at zero.
+    expect(deps.repo.saveSite).toHaveBeenCalledWith(
+      expect.objectContaining({ llmTokens: DESIGN_BUILDER_TOKENS + WEB_BUILDER_TOKENS }),
+    );
   });
 
   it("stops at human_review before designBuilder (no site) for a low-quality business", async () => {
