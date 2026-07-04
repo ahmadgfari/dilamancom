@@ -11,6 +11,9 @@ function makeDeps() {
         return row;
       }),
       findUnique: vi.fn(async ({ where }: any) => jobs.get(where.id) ?? null),
+      findMany: vi.fn(async ({ where }: any) =>
+        [...jobs.values()].filter((j) => j.parentJobId === where.parentJobId).map((j) => ({ id: j.id, status: j.status })),
+      ),
     },
   };
   const enqueue = vi.fn(async () => undefined);
@@ -70,6 +73,25 @@ describe("api", () => {
     const app = buildApp(deps);
     const res = await app.inject({ method: "GET", url: "/api/v1/jobs/not-a-uuid" });
     expect(res.statusCode).toBe(404);
+  });
+
+  it("POST accepts an optional category and stores it in agentState", async () => {
+    const deps = makeDeps();
+    const app = buildApp(deps);
+    await app.inject({ method: "POST", url: "/api/v1/jobs", payload: { locality: "bandung-dago", category: "restaurant" } });
+    const created = deps.prisma.pipelineJob.create.mock.calls[0][0].data;
+    expect(created.jobType).toBe("discovery");
+    expect(created.agentState).toEqual({ category: "restaurant" });
+  });
+
+  it("GET returns jobType and an (empty) childJobs array for a discovery job", async () => {
+    const deps = makeDeps();
+    const app = buildApp(deps);
+    const created = await app.inject({ method: "POST", url: "/api/v1/jobs", payload: { locality: "bandung-dago" } });
+    const id = created.json().id;
+    const res = await app.inject({ method: "GET", url: `/api/v1/jobs/${id}` });
+    expect(res.json().jobType).toBe("discovery");
+    expect(res.json().childJobs).toEqual([]);
   });
 
   it("GET /health responds ok", async () => {
