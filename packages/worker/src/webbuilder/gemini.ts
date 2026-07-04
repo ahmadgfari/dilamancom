@@ -1,16 +1,7 @@
 import type { BusinessBundle, DesignToken } from "@dilaman/shared";
 import type { WebBuilder } from "../agents/deps.js";
+import type { LlmClient } from "../llm/types.js";
 import { buildWebBuilderPrompt } from "./prompt.js";
-
-export interface GenAiLike {
-  models: {
-    generateContent(req: {
-      model: string;
-      contents: string;
-      config: { temperature: number };
-    }): Promise<{ text?: string }>;
-  };
-}
 
 export class MalformedOutputError extends Error {
   constructor(public readonly raw: string) {
@@ -28,43 +19,11 @@ export function extractHtml(raw: string): string {
 }
 
 export class GeminiWebBuilder implements WebBuilder {
-  private readonly timeoutMs: number;
-
-  constructor(
-    private readonly ai: GenAiLike,
-    opts: { timeoutMs?: number } = {},
-  ) {
-    this.timeoutMs = opts.timeoutMs ?? 120_000;
-  }
+  constructor(private readonly llm: LlmClient) {}
 
   async generate(bundle: BusinessBundle, token: DesignToken): Promise<string> {
     const prompt = buildWebBuilderPrompt(bundle, token);
-    let lastError: unknown;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const response = await this.withTimeout(
-          this.ai.models.generateContent({
-            model: "gemini-2.5-pro",
-            contents: prompt,
-            config: { temperature: 0.2 },
-          }),
-        );
-        return extractHtml(response.text ?? "");
-      } catch (err) {
-        if (err instanceof MalformedOutputError) throw err; // retrying same prompt won't fix taste
-        lastError = err;
-      }
-    }
-    throw lastError;
-  }
-
-  private withTimeout<T>(p: Promise<T>): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-      const t = setTimeout(
-        () => reject(new Error(`Gemini call timed out after ${this.timeoutMs}ms`)),
-        this.timeoutMs,
-      );
-      p.then(resolve, reject).finally(() => clearTimeout(t));
-    });
+    const raw = await this.llm.generate(prompt, { model: "gemini-2.5-pro", temperature: 0.2 });
+    return extractHtml(raw); // MalformedOutputError propagates; transient errors already retried in GeminiClient
   }
 }

@@ -12,6 +12,9 @@ import { PrismaRepo } from "./repo.js";
 import { DiskSiteWriter } from "./sites.js";
 import { GeminiWebBuilder } from "./webbuilder/gemini.js";
 import { FakeWebBuilder } from "./webbuilder/fake.js";
+import { GeminiClient } from "./llm/gemini.js";
+import { FakeLlmClient } from "./llm/fake.js";
+import type { LlmClient } from "./llm/types.js";
 
 export async function runPipelineJob(
   jobId: string,
@@ -25,11 +28,14 @@ export async function runPipelineJob(
   const { prisma, config } = opts;
   const job = await prisma.pipelineJob.findUniqueOrThrow({ where: { id: jobId } });
 
-  const webBuilder = config.llmProvider === "fake"
-    ? new FakeWebBuilder()
-    : new GeminiWebBuilder(new GoogleGenAI({ apiKey: config.geminiApiKey }), {
-        timeoutMs: opts.webBuilderTimeoutMs,
-      });
+  const llm: LlmClient =
+    config.llmProvider === "fake"
+      ? new FakeLlmClient()
+      : new GeminiClient(new GoogleGenAI({ apiKey: config.geminiApiKey }), {
+          timeoutMs: opts.webBuilderTimeoutMs,
+        });
+  const webBuilder =
+    config.llmProvider === "fake" ? new FakeWebBuilder() : new GeminiWebBuilder(llm);
 
   const graph = buildGraph(
     {
