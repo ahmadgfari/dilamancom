@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const JOB_STATUSES = [
-  "queued", "scouting", "researching", "scraping", "designing",
+  "queued", "discovering", "scouting", "researching", "scraping", "designing",
   "building", "qa_review", "sales_outreach", "completed", "failed",
   "human_review",
 ] as const;

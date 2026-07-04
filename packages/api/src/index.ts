@@ -1,12 +1,12 @@
 import { Queue } from "bullmq";
 import { Redis as IORedis } from "ioredis";
-import { getPrisma, loadConfig, PIPELINE_QUEUE, type PipelineJobData } from "@dilaman/shared";
+import { getPrisma, loadConfig, DISCOVERY_QUEUE, type DiscoveryJobData } from "@dilaman/shared";
 import { buildApp } from "./app.js";
 
 const config = loadConfig();
 const prisma = getPrisma(config.databaseUrl);
 const connection = new IORedis(config.redisUrl, { maxRetriesPerRequest: null });
-const queue = new Queue<PipelineJobData>(PIPELINE_QUEUE, { connection });
+const queue = new Queue<DiscoveryJobData>(DISCOVERY_QUEUE, { connection });
 
 const app = buildApp({
   prisma,

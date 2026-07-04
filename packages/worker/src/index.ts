@@ -4,8 +4,8 @@ import { GoogleGenAI } from "@google/genai";
 import type { BaseCheckpointSaver } from "@langchain/langgraph";
 import { RedisSaver } from "@langchain/langgraph-checkpoint-redis";
 import {
-  getPrisma, loadConfig, PIPELINE_QUEUE,
-  type Config, type PrismaClient, type PipelineJobData,
+  getPrisma, loadConfig, DISCOVERY_QUEUE,
+  type Config, type PrismaClient, type DiscoveryJobData,
 } from "@dilaman/shared";
 import { buildGraph } from "./graph.js";
 import { PrismaRepo } from "./repo.js";
@@ -75,15 +75,15 @@ export async function startWorker(): Promise<Worker> {
   const checkpointer = await RedisSaver.fromUrl(config.redisUrl);
   const connection = new IORedis(config.redisUrl, { maxRetriesPerRequest: null });
 
-  const worker = new Worker<PipelineJobData>(
-    PIPELINE_QUEUE,
+  const worker = new Worker<DiscoveryJobData>(
+    DISCOVERY_QUEUE,
     async (job) => runPipelineJob(job.data.jobId, { prisma, config, checkpointer }),
     { connection, concurrency: 1 },
   );
   worker.on("failed", (job, err) =>
     console.error(`[worker] job ${job?.data.jobId} failed:`, err.message),
   );
-  console.log("[worker] listening on queue:", PIPELINE_QUEUE);
+  console.log("[worker] listening on queue:", DISCOVERY_QUEUE);
   return worker;
 }
 

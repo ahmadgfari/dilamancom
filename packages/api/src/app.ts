@@ -1,12 +1,12 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import { z } from "zod";
-import type { PrismaClient, PipelineJobData } from "@dilaman/shared";
+import type { PrismaClient, DiscoveryJobData } from "@dilaman/shared";
 
 const CreateJobBody = z.object({ locality: z.string().min(1) });
 
 export function buildApp(deps: {
   prisma: PrismaClient;
-  enqueue: (data: PipelineJobData) => Promise<void>;
+  enqueue: (data: DiscoveryJobData) => Promise<void>;
 }): FastifyInstance {
   const app = Fastify({ logger: true });
 
@@ -18,7 +18,7 @@ export function buildApp(deps: {
       return reply.code(400).send({ error: "locality is required" });
     }
     const job = await deps.prisma.pipelineJob.create({
-      data: { status: "queued", locality: parsed.data.locality },
+      data: { status: "queued", jobType: "discovery", locality: parsed.data.locality },
     });
     await deps.enqueue({ jobId: job.id });
     return reply.code(201).send({ id: job.id, status: "queued" });

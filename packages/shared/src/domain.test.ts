@@ -20,6 +20,10 @@ describe("domain schemas", () => {
 
   it("job statuses match PRD", () => {
     expect(JOB_STATUSES).toContain("qa_review");
-    expect(JOB_STATUSES).toHaveLength(11);
+    expect(JOB_STATUSES).toHaveLength(12);
+  });
+
+  it("includes the discovering status for the discovery phase", () => {
+    expect(JOB_STATUSES).toContain("discovering");
   });
 });
