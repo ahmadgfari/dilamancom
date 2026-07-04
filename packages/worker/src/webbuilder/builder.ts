@@ -40,6 +40,20 @@ export function assertLocalBusinessJsonLd(html: string): void {
   }
 }
 
+const HERO_IMAGE_RE = /hero-\d+\.webp/;
+
+/**
+ * When hero images were actually written to disk (the real-image path ran),
+ * the final HTML must reference at least one of them. Otherwise the LLM
+ * silently dropped the <picture>/hero <img> and rewriteHeroSrcset had nothing
+ * to rewrite, leaving orphan hero-*.webp files with no referencing markup.
+ */
+export function assertHeroImageReferenced(html: string, imageCount: number): void {
+  if (imageCount > 0 && !HERO_IMAGE_RE.test(html)) {
+    throw new PostGenAssertError("hero image written but not referenced in HTML");
+  }
+}
+
 export class WebBuilder {
   constructor(
     private readonly llm: UsageLlmClient,
@@ -82,6 +96,7 @@ export class WebBuilder {
 
     // Post-generation asserts (fail the build job on violation).
     assertLocalBusinessJsonLd(html);
+    assertHeroImageReferenced(html, imageCount);
     const pageBytes = Buffer.byteLength(html, "utf8") + served400Bytes; // transfer at 375px = html + 400w hero
     if (pageBytes > MAX_PAGE_BYTES) {
       throw new PostGenAssertError(`page transfer ${Math.round(pageBytes / 1024)}KB exceeds 200KB`);

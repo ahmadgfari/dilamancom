@@ -16,7 +16,7 @@ function fakeWebHtml(): string {
     '<picture><source srcset="hero.webp" type="image/webp"><img src="hero.webp" alt="Suasana Warung Nasi Bu Imas di Dago"></picture>',
     "<section><p>Masakan Sunda autentik di Dago, Bandung.</p></section>",
     '<section><a class="text-accent" href="tel:+6281234567890">+6281234567890</a>',
-    '<a class="bg-accent" href="https://wa.me/6281234567890">Hubungi via WhatsApp</a></section>',
+    '<a class="text-accent" href="https://wa.me/6281234567890">Hubungi via WhatsApp</a></section>',
     "</main>",
     '<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Warung Nasi Bu Imas","telephone":"+6281234567890"}</script>',
     "</body></html>",
