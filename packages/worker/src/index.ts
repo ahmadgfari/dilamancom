@@ -19,6 +19,9 @@ import type { LlmClient } from "./llm/types.js";
 import { FakePlacesProvider } from "./places/fake.js";
 import { GooglePlacesProvider } from "./places/google.js";
 import type { PlacesProvider } from "./places/types.js";
+import { FakeImageSource } from "./images/fake.js";
+import { GooglePlacePhotoSource } from "./images/google.js";
+import type { ImageSource } from "./images/types.js";
 import { runScouter } from "./agents/scouter.js";
 
 export function makeLlm(config: Config, opts: { timeoutMs?: number } = {}): LlmClient {
@@ -31,6 +34,12 @@ function makePlaces(config: Config): PlacesProvider {
   return config.placesProvider === "fake"
     ? new FakePlacesProvider({ targetPlaceId: config.scouterTargetPlaceId })
     : new GooglePlacesProvider(new Client(), config.googleMapsApiKey ?? "");
+}
+
+export function makeImageSource(config: Config): ImageSource {
+  return config.imageSource === "fake"
+    ? new FakeImageSource()
+    : new GooglePlacePhotoSource(new Client(), config.googleMapsApiKey ?? "");
 }
 
 export async function runDiscoveryJob(
