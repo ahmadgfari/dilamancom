@@ -11,9 +11,10 @@
   },
   "dependencies": {
     "@dilaman/shared": "workspace:*",
+    "@google/genai": "^2.10.0",
+    "@googlemaps/google-maps-services-js": "^3.4.2",
     "@langchain/langgraph": "^1.4.7",
     "@langchain/langgraph-checkpoint-redis": "^1.0.10",
-    "@google/genai": "^2.10.0",
     "bullmq": "^5.0.0",
     "ioredis": "5.10.1",
     "zod": "^4.0.0"

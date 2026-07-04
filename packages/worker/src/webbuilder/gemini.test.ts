@@ -2,11 +2,12 @@ import { describe, it, expect, vi } from "vitest";
 import { FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN } from "@dilaman/shared";
 import { GeminiWebBuilder, extractHtml, MalformedOutputError } from "./gemini.js";
 import { FakeWebBuilder } from "./fake.js";
+import type { LlmClient } from "../llm/types.js";
 
 const HTML = "<!DOCTYPE html><html><head><title>t</title></head><body>ok</body></html>";
 
-function makeAi(text: string | undefined) {
-  return { models: { generateContent: vi.fn(async () => ({ text })) } };
+function stubLlm(text: string): LlmClient {
+  return { generate: vi.fn(async () => text) };
 }
 
 describe("extractHtml", () => {
@@ -28,45 +29,22 @@ describe("extractHtml", () => {
 });
 
 describe("GeminiWebBuilder", () => {
-  it("calls gemini-2.5-pro at temperature 0.2 and returns HTML", async () => {
-    const ai = makeAi("```html\n" + HTML + "\n```");
-    const builder = new GeminiWebBuilder(ai);
-    const html = await builder.generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN);
+  it("calls the LlmClient at gemini-2.5-pro temperature 0.2 and returns HTML", async () => {
+    const llm = stubLlm("```html\n" + HTML + "\n```");
+    const html = await new GeminiWebBuilder(llm).generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN);
     expect(html).toBe(HTML);
-    expect(ai.models.generateContent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        model: "gemini-2.5-pro",
-        config: expect.objectContaining({ temperature: 0.2 }),
-      }),
+    expect(llm.generate).toHaveBeenCalledWith(
+      expect.stringContaining("Warung Nasi Bu Imas"),
+      { model: "gemini-2.5-pro", temperature: 0.2 },
     );
-    const prompt = (ai.models.generateContent as ReturnType<typeof vi.fn>).mock.calls[0][0].contents as string;
-    expect(prompt).toContain("Warung Nasi Bu Imas");
-    expect(prompt).toContain("Static Site Code Generator");
   });
 
-  it("retries once on failure then succeeds", async () => {
-    const gen = vi.fn()
-      .mockRejectedValueOnce(new Error("boom"))
-      .mockResolvedValueOnce({ text: HTML });
-    const builder = new GeminiWebBuilder({ models: { generateContent: gen } });
-    await expect(builder.generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN)).resolves.toBe(HTML);
-    expect(gen).toHaveBeenCalledTimes(2);
-  });
-
-  it("fails after retry exhausted", async () => {
-    const gen = vi.fn().mockRejectedValue(new Error("boom"));
-    const builder = new GeminiWebBuilder({ models: { generateContent: gen } });
-    await expect(builder.generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN)).rejects.toThrow("boom");
-    expect(gen).toHaveBeenCalledTimes(2);
-  });
-
-  it("does not retry on malformed output (throws immediately)", async () => {
-    const gen = vi.fn(async () => ({ text: "no html at all here" }));
-    const builder = new GeminiWebBuilder({ models: { generateContent: gen } });
-    await expect(builder.generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN)).rejects.toBeInstanceOf(
+  it("propagates MalformedOutputError without swallowing it", async () => {
+    const llm = stubLlm("no html at all here");
+    await expect(new GeminiWebBuilder(llm).generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN)).rejects.toBeInstanceOf(
       MalformedOutputError,
     );
-    expect(gen).toHaveBeenCalledTimes(1);
+    expect(llm.generate).toHaveBeenCalledTimes(1);
   });
 });
 

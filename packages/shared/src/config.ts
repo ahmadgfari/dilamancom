@@ -4,7 +4,11 @@ const EnvSchema = z.object({
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().min(1),
   GEMINI_API_KEY: z.string().min(1),
-  FAKE_GEMINI: z.string().optional().default("0"),
+  LLM_PROVIDER: z.enum(["gemini", "fake"]).optional().default("fake"),
+  PLACES_PROVIDER: z.enum(["google", "fake"]).optional().default("fake"),
+  SCOUTER_MAX_RESULTS: z.string().optional().default("10"),
+  SCOUTER_TARGET_PLACE_ID: z.string().optional(),
+  GOOGLE_MAPS_API_KEY: z.string().optional(),
   SITES_DIR: z.string().optional().default("./sites"),
   PORT: z.string().optional().default("3000"),
 });
@@ -13,7 +17,11 @@ export interface Config {
   databaseUrl: string;
   redisUrl: string;
   geminiApiKey: string;
-  fakeGemini: boolean;
+  llmProvider: "gemini" | "fake";
+  placesProvider: "google" | "fake";
+  scouterMaxResults: number;
+  scouterTargetPlaceId?: string;
+  googleMapsApiKey?: string;
   sitesDir: string;
   port: number;
 }
@@ -24,7 +32,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl: parsed.DATABASE_URL,
     redisUrl: parsed.REDIS_URL,
     geminiApiKey: parsed.GEMINI_API_KEY,
-    fakeGemini: parsed.FAKE_GEMINI === "1",
+    llmProvider: parsed.LLM_PROVIDER,
+    placesProvider: parsed.PLACES_PROVIDER,
+    scouterMaxResults: Number(parsed.SCOUTER_MAX_RESULTS),
+    scouterTargetPlaceId: parsed.SCOUTER_TARGET_PLACE_ID,
+    googleMapsApiKey: parsed.GOOGLE_MAPS_API_KEY,
     sitesDir: parsed.SITES_DIR,
     port: Number(parsed.PORT),
   };

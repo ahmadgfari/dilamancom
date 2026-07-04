@@ -39,6 +39,8 @@ model Business {
 model PipelineJob {
   id           String    @id @default(uuid()) @db.Uuid
   businessId   String?   @map("business_id") @db.Uuid
+  jobType      String    @default("discovery") @map("job_type")
+  parentJobId  String?   @map("parent_job_id") @db.Uuid
   status       String
   currentAgent String?   @map("current_agent")
   agentState   Json?     @map("agent_state")
@@ -49,6 +51,8 @@ model PipelineJob {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
   business Business?       @relation(fields: [businessId], references: [id])
+  parent   PipelineJob?    @relation("JobChildren", fields: [parentJobId], references: [id])
+  children PipelineJob[]   @relation("JobChildren")
   sites    GeneratedSite[]
 
   @@map("pipeline_jobs")

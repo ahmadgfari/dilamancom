@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const JOB_STATUSES = [
-  "queued", "scouting", "researching", "scraping", "designing",
+  "queued", "discovering", "scouting", "researching", "scraping", "designing",
   "building", "qa_review", "sales_outreach", "completed", "failed",
   "human_review",
 ] as const;
@@ -17,6 +17,34 @@ export const BusinessLeadSchema = z.object({
   locality: z.string().min(1),
 });
 export type BusinessLead = z.infer<typeof BusinessLeadSchema>;
+
+export const PlaceLeadSchema = z.object({
+  name: z.string().min(1),
+  placeId: z.string().min(1),
+  gmbUrl: z.string(),
+  phone: z.string().nullable(),
+  category: z.string().min(1),
+  hasWebsite: z.boolean().nullable(),
+  rating: z.number().nullable(),
+  reviewCount: z.number().nullable(),
+  locality: z.string().min(1),
+});
+export type PlaceLead = z.infer<typeof PlaceLeadSchema>;
+
+export const PlaceDetailsSchema = z.object({
+  placeId: z.string().min(1),
+  name: z.string().min(1),
+  phone: z.string().nullable(),
+  website: z.string().nullable(),
+  mainPhotoUrl: z.string().nullable(),
+  hours: z.record(z.string(), z.string()).nullable(),
+  rating: z.number().nullable(),
+  reviewCount: z.number().nullable(),
+  lat: z.number().nullable(),
+  lng: z.number().nullable(),
+  address: z.string().nullable(),
+});
+export type PlaceDetails = z.infer<typeof PlaceDetailsSchema>;
 
 export const BusinessProfileSchema = z.object({
   descriptionDraft: z.string().min(1),

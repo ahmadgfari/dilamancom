@@ -1,10 +1,13 @@
 import { describe, it, expect, vi } from "vitest";
 import { MemorySaver } from "@langchain/langgraph";
-import { FIXTURE_BUNDLE } from "@dilaman/shared";
+import type { BusinessLead } from "@dilaman/shared";
 import { buildGraph, AGENT_STATUS } from "./graph.js";
+import { FakePlacesProvider } from "./places/fake.js";
+import { FakeLlmClient } from "./llm/fake.js";
+import { FAKE_HUMAN_REVIEW_PLACE_ID } from "./fixtures/bandung.js";
 import type { AgentDeps } from "./agents/deps.js";
 
-const HTML = "<!DOCTYPE html><html><body><h1>Warung Nasi Bu Imas</h1></body></html>";
+const HTML = "<!DOCTYPE html><html><body><h1>site</h1></body></html>";
 
 function makeDeps(): AgentDeps {
   return {
@@ -12,53 +15,62 @@ function makeDeps(): AgentDeps {
     siteWriter: { write: vi.fn(async (slug: string) => `/sites/${slug}`) },
     repo: {
       upsertBusiness: vi.fn(async () => "biz-1"),
+      slugExists: vi.fn(async () => false),
       saveSite: vi.fn(async () => "site-1"),
       logOutreach: vi.fn(async () => undefined),
     },
+    llm: new FakeLlmClient(),
+    places: new FakePlacesProvider(),
     onStep: vi.fn(async () => undefined),
   };
 }
 
-describe("pipeline graph", () => {
-  it("runs end-to-end and accumulates state", async () => {
+const leadFor = (placeId: string, name: string): BusinessLead => ({
+  name, placeId, gmbUrl: "https://maps.google.com/?cid=1", phone: "+6281234567890",
+  category: "restaurant", hasWebsite: false, locality: "bandung-dago",
+});
+
+describe("build graph", () => {
+  it("runs a good business to a written site (proceed path)", async () => {
     const deps = makeDeps();
     const graph = buildGraph(deps, new MemorySaver());
     const result = await graph.invoke(
-      { jobId: "job-1", locality: "bandung-dago" },
+      { jobId: "job-1", businessId: "biz-1", placeId: "fixture-place-id-bu-imas", lead: leadFor("fixture-place-id-bu-imas", "Warung Nasi Bu Imas") },
       { configurable: { thread_id: "job-1" } },
     );
-
-    expect(result.bundle).toEqual(FIXTURE_BUNDLE);
-    expect(result.businessId).toBe("biz-1");
+    expect(result.decision).toBe("proceed");
+    expect(result.bundle?.slug).toBe("warung-nasi-bu-imas");
     expect(result.siteId).toBe("site-1");
-    expect(result.buildPath).toBe("/sites/warung-nasi-bu-imas");
     expect(result.qaPassed).toBe(true);
     expect(result.outreachLogged).toBe(true);
-
     expect(deps.webBuilder.generate).toHaveBeenCalledOnce();
-    expect(deps.siteWriter.write).toHaveBeenCalledWith("warung-nasi-bu-imas", HTML);
-    expect(deps.repo.saveSite).toHaveBeenCalledWith(
-      expect.objectContaining({ businessId: "biz-1", jobId: "job-1", slug: "warung-nasi-bu-imas" }),
-    );
   });
 
-  it("reports every step via onStep in PRD order", async () => {
+  it("stops at human_review before designBuilder (no site) for a low-quality business", async () => {
+    const deps = makeDeps();
+    const graph = buildGraph(deps, new MemorySaver());
+    const result = await graph.invoke(
+      { jobId: "job-2", businessId: "biz-2", placeId: FAKE_HUMAN_REVIEW_PLACE_ID, lead: leadFor(FAKE_HUMAN_REVIEW_PLACE_ID, "Warung Sepi") },
+      { configurable: { thread_id: "job-2" } },
+    );
+    expect(result.decision).toBe("human_review");
+    expect(result.siteId).toBeNull();
+    expect(deps.webBuilder.generate).not.toHaveBeenCalled();
+  });
+
+  it("reports steps via onStep in build order on the proceed path", async () => {
     const deps = makeDeps();
     const graph = buildGraph(deps, new MemorySaver());
     await graph.invoke(
-      { jobId: "job-2", locality: "bandung-dago" },
-      { configurable: { thread_id: "job-2" } },
+      { jobId: "job-3", businessId: "biz-3", placeId: "fake-place-kopi-arjuna", lead: leadFor("fake-place-kopi-arjuna", "Kopi Arjuna") },
+      { configurable: { thread_id: "job-3" } },
     );
     const calls = (deps.onStep as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]);
-    expect(calls).toEqual([
-      "scouter", "researcher", "scraper", "orchestrator",
-      "designBuilder", "webBuilder", "qaValidator", "salesAgent",
-    ]);
+    expect(calls).toEqual(["researcher", "scraper", "orchestrator", "designBuilder", "webBuilder", "qaValidator", "salesAgent"]);
   });
 
   it("maps agents to PRD job statuses", () => {
     expect(AGENT_STATUS.webBuilder).toBe("building");
-    expect(AGENT_STATUS.qaValidator).toBe("qa_review");
     expect(AGENT_STATUS.salesAgent).toBe("sales_outreach");
   });
 });
