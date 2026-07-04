@@ -4,6 +4,8 @@ import type { BusinessLead } from "@dilaman/shared";
 import { buildGraph, AGENT_STATUS } from "./graph.js";
 import { FakePlacesProvider } from "./places/fake.js";
 import { FakeLlmClient } from "./llm/fake.js";
+import { FakeImageSource } from "./images/fake.js";
+import { VibrantPaletteExtractor } from "./images/palette.js";
 import { FAKE_HUMAN_REVIEW_PLACE_ID } from "./fixtures/bandung.js";
 import type { AgentDeps } from "./agents/deps.js";
 
@@ -21,6 +23,8 @@ function makeDeps(): AgentDeps {
     },
     llm: new FakeLlmClient(),
     places: new FakePlacesProvider(),
+    imageSource: new FakeImageSource(),
+    paletteExtractor: new VibrantPaletteExtractor(),
     onStep: vi.fn(async () => undefined),
   };
 }
@@ -56,6 +60,17 @@ describe("build graph", () => {
     expect(result.decision).toBe("human_review");
     expect(result.siteId).toBeNull();
     expect(deps.webBuilder.generate).not.toHaveBeenCalled();
+  });
+
+  it("designs a real template-typed token before building (proceed path)", async () => {
+    const deps = makeDeps();
+    const graph = buildGraph(deps, new MemorySaver());
+    const result = await graph.invoke(
+      { jobId: "job-d", businessId: "biz-1", placeId: "fixture-place-id-bu-imas", lead: leadFor("fixture-place-id-bu-imas", "Warung Nasi Bu Imas") },
+      { configurable: { thread_id: "job-d" } },
+    );
+    expect(result.designToken?.templateType).toBe("restaurant");
+    expect(result.designToken?.fontHeading).toBe("playfair");
   });
 
   it("reports steps via onStep in build order on the proceed path", async () => {

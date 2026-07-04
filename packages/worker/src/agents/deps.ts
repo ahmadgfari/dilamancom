@@ -1,8 +1,10 @@
 import type {
   BusinessBundle, BusinessLead, BusinessProfile, DesignToken, JobStatus, ScrapedData,
 } from "@dilaman/shared";
-import type { LlmClient } from "../llm/types.js";
+import type { UsageLlmClient } from "../llm/types.js";
 import type { PlacesProvider } from "../places/types.js";
+import type { ImageSource } from "../images/types.js";
+import type { PaletteExtractor } from "../images/palette.js";
 
 export interface WebBuilder {
   generate(bundle: BusinessBundle, token: DesignToken): Promise<string>;
@@ -34,8 +36,10 @@ export interface AgentDeps {
   webBuilder: WebBuilder;
   siteWriter: SiteWriter;
   repo: PipelineRepo;
-  llm: LlmClient;
+  llm: UsageLlmClient;
   places: PlacesProvider;
+  imageSource: ImageSource;
+  paletteExtractor: PaletteExtractor;
   onStep?: (agent: string, status: JobStatus) => Promise<void>;
 }
 
@@ -49,6 +53,7 @@ export interface PipelineStateShape {
   bundle: BusinessBundle | null;
   decision: "proceed" | "human_review" | null;
   designToken: DesignToken | null;
+  designTokens: number;
   siteId: string | null;
   buildPath: string | null;
   qaPassed: boolean;

@@ -14,7 +14,7 @@ const prisma = getPrisma(DB);
 function config(sitesDir: string): Config {
   return {
     databaseUrl: DB, redisUrl: "redis://localhost:6379", geminiApiKey: "unused",
-    llmProvider: "fake", placesProvider: "fake", scouterMaxResults: 10,
+    llmProvider: "fake", placesProvider: "fake", imageSource: "fake", scouterMaxResults: 10,
     sitesDir, port: 3000,
   };
 }

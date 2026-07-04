@@ -1,7 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
-import { FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN } from "@dilaman/shared";
-import { designBuilderStub, qaValidatorStub, salesAgentStub } from "./stubs.js";
+import { FIXTURE_BUNDLE } from "@dilaman/shared";
+import { qaValidatorStub, salesAgentStub } from "./stubs.js";
 import type { AgentDeps, PipelineStateShape } from "./deps.js";
+import { FakeLlmClient } from "../llm/fake.js";
+import { FakePlacesProvider } from "../places/fake.js";
+import { FakeImageSource } from "../images/fake.js";
+import { VibrantPaletteExtractor } from "../images/palette.js";
 
 function makeDeps(): AgentDeps {
   return {
@@ -13,25 +17,23 @@ function makeDeps(): AgentDeps {
       saveSite: vi.fn(async () => "site-1"),
       logOutreach: vi.fn(async () => undefined),
     },
-    llm: { generate: vi.fn(async () => "") },
-    places: { search: vi.fn(async () => []), details: vi.fn() },
+    llm: new FakeLlmClient(),
+    places: new FakePlacesProvider(),
+    imageSource: new FakeImageSource(),
+    paletteExtractor: new VibrantPaletteExtractor(),
+    onStep: vi.fn(async () => undefined),
   };
 }
 
 function baseState(): PipelineStateShape {
   return {
     jobId: "job-1", businessId: "biz-1", placeId: "p1", lead: null, profile: null,
-    scraped: null, bundle: null, decision: null, designToken: null, siteId: null,
-    buildPath: null, qaPassed: false, outreachLogged: false,
+    scraped: null, bundle: null, decision: null, designToken: null, designTokens: 0,
+    siteId: null, buildPath: null, qaPassed: false, outreachLogged: false,
   };
 }
 
 describe("kept stub agents", () => {
-  it("designBuilder produces fixture token", async () => {
-    const update = await designBuilderStub(baseState(), makeDeps());
-    expect(update.designToken).toEqual(FIXTURE_DESIGN_TOKEN);
-  });
-
   it("qaValidator always passes in SP1", async () => {
     expect((await qaValidatorStub(baseState(), makeDeps())).qaPassed).toBe(true);
   });

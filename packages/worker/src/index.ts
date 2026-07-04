@@ -15,16 +15,17 @@ import { GeminiWebBuilder } from "./webbuilder/gemini.js";
 import { FakeWebBuilder } from "./webbuilder/fake.js";
 import { GeminiClient } from "./llm/gemini.js";
 import { FakeLlmClient } from "./llm/fake.js";
-import type { LlmClient } from "./llm/types.js";
+import type { LlmClient, UsageLlmClient } from "./llm/types.js";
 import { FakePlacesProvider } from "./places/fake.js";
 import { GooglePlacesProvider } from "./places/google.js";
 import type { PlacesProvider } from "./places/types.js";
 import { FakeImageSource } from "./images/fake.js";
 import { GooglePlacePhotoSource } from "./images/google.js";
 import type { ImageSource } from "./images/types.js";
+import { VibrantPaletteExtractor } from "./images/palette.js";
 import { runScouter } from "./agents/scouter.js";
 
-export function makeLlm(config: Config, opts: { timeoutMs?: number } = {}): LlmClient {
+export function makeLlm(config: Config, opts: { timeoutMs?: number } = {}): UsageLlmClient {
   return config.llmProvider === "fake"
     ? new FakeLlmClient()
     : new GeminiClient(new GoogleGenAI({ apiKey: config.geminiApiKey }), { timeoutMs: opts.timeoutMs });
@@ -93,7 +94,7 @@ export async function runBuildJob(
     prisma: PrismaClient;
     config: Config;
     places: PlacesProvider;
-    llm: LlmClient;
+    llm: UsageLlmClient;
     checkpointer?: BaseCheckpointSaver;
     webBuilderTimeoutMs?: number;
   },
@@ -122,6 +123,8 @@ export async function runBuildJob(
         repo,
         llm,
         places,
+        imageSource: makeImageSource(config),
+        paletteExtractor: new VibrantPaletteExtractor(),
         onStep: async (agent, status) => {
           await prisma.pipelineJob.update({ where: { id: jobId }, data: { status, currentAgent: agent } });
         },

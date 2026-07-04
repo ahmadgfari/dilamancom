@@ -6,10 +6,11 @@ import {
   DesignTokenSchema, ScrapedDataSchema, type JobStatus,
 } from "@dilaman/shared";
 import type { AgentDeps, PipelineStateShape } from "./agents/deps.js";
-import { designBuilderStub, qaValidatorStub, salesAgentStub } from "./agents/stubs.js";
+import { qaValidatorStub, salesAgentStub } from "./agents/stubs.js";
 import { runResearcher } from "./agents/researcher.js";
 import { runScraper } from "./agents/scraper.js";
 import { runOrchestrator } from "./agents/orchestrator.js";
+import { runDesignBuilder } from "./agents/designBuilder.js";
 
 const PipelineState = new StateSchema({
   jobId: z.string(),
@@ -21,6 +22,7 @@ const PipelineState = new StateSchema({
   bundle: BusinessBundleSchema.nullable().default(null),
   decision: z.enum(["proceed", "human_review"]).nullable().default(null),
   designToken: DesignTokenSchema.nullable().default(null),
+  designTokens: z.number().default(0),
   siteId: z.string().nullable().default(null),
   buildPath: z.string().nullable().default(null),
   qaPassed: z.boolean().default(false),
@@ -66,6 +68,16 @@ const orchestratorNode: AgentFn = async (state, deps) => {
   return { decision, bundle, businessId };
 };
 
+const designBuilderNode: AgentFn = async (state, deps) => {
+  if (!state.bundle) throw new Error("designBuilder requires bundle in state");
+  const { token, tokens } = await runDesignBuilder(state.bundle, {
+    llm: deps.llm,
+    imageSource: deps.imageSource,
+    paletteExtractor: deps.paletteExtractor,
+  });
+  return { designToken: token, designTokens: tokens };
+};
+
 const webBuilderNode: AgentFn = async (state, deps) => {
   if (!state.bundle || !state.designToken || !state.businessId) {
     throw new Error("webBuilder requires bundle, designToken and businessId in state");
@@ -91,7 +103,7 @@ export function buildGraph(deps: AgentDeps, checkpointer?: BaseCheckpointSaver) 
     ["researcher", researcherNode],
     ["scraper", scraperNode],
     ["orchestrator", orchestratorNode],
-    ["designBuilder", designBuilderStub],
+    ["designBuilder", designBuilderNode],
     ["webBuilder", webBuilderNode],
     ["qaValidator", qaValidatorStub],
     ["salesAgent", salesAgentStub],
