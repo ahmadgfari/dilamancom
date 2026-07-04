@@ -75,6 +75,7 @@ const designBuilderNode: AgentFn = async (state, deps) => {
     imageSource: deps.imageSource,
     paletteExtractor: deps.paletteExtractor,
   });
+  // NOTE: direct set — must become additive (state.designTokens + tokens) once Task 13's webBuilder also meters tokens
   return { designToken: token, designTokens: tokens };
 };
 

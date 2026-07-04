@@ -8,10 +8,11 @@ import { FakeImageSource } from "./images/fake.js";
 import { VibrantPaletteExtractor } from "./images/palette.js";
 import { FAKE_HUMAN_REVIEW_PLACE_ID } from "./fixtures/bandung.js";
 import type { AgentDeps } from "./agents/deps.js";
+import type { UsageLlmClient } from "./llm/types.js";
 
 const HTML = "<!DOCTYPE html><html><body><h1>site</h1></body></html>";
 
-function makeDeps(): AgentDeps {
+function makeDeps(overrides: Partial<AgentDeps> = {}): AgentDeps {
   return {
     webBuilder: { generate: vi.fn(async () => HTML) },
     siteWriter: { write: vi.fn(async (slug: string) => `/sites/${slug}`) },
@@ -26,6 +27,21 @@ function makeDeps(): AgentDeps {
     imageSource: new FakeImageSource(),
     paletteExtractor: new VibrantPaletteExtractor(),
     onStep: vi.fn(async () => undefined),
+    ...overrides,
+  };
+}
+
+// researcher/orchestrator still need canned, tag-routed responses from `generate`;
+// only designBuilder's `generateWithUsage` needs a KNOWN nonzero token count here.
+const DESIGN_BUILDER_TOKENS = 42;
+function makeMeteredLlm(): UsageLlmClient {
+  const fake = new FakeLlmClient();
+  return {
+    generate: (prompt, opts) => fake.generate(prompt, opts),
+    generateWithUsage: vi.fn(async () => ({
+      text: JSON.stringify({ layoutVariant: "hero-top", heroStyle: "photo-overlay" }),
+      totalTokens: DESIGN_BUILDER_TOKENS,
+    })),
   };
 }
 
@@ -36,7 +52,7 @@ const leadFor = (placeId: string, name: string): BusinessLead => ({
 
 describe("build graph", () => {
   it("runs a good business to a written site (proceed path)", async () => {
-    const deps = makeDeps();
+    const deps = makeDeps({ llm: makeMeteredLlm() });
     const graph = buildGraph(deps, new MemorySaver());
     const result = await graph.invoke(
       { jobId: "job-1", businessId: "biz-1", placeId: "fixture-place-id-bu-imas", lead: leadFor("fixture-place-id-bu-imas", "Warung Nasi Bu Imas") },
@@ -48,6 +64,8 @@ describe("build graph", () => {
     expect(result.qaPassed).toBe(true);
     expect(result.outreachLogged).toBe(true);
     expect(deps.webBuilder.generate).toHaveBeenCalledOnce();
+    // proves designBuilder's metered token count threads through to final graph state
+    expect(result.designTokens).toBe(DESIGN_BUILDER_TOKENS);
   });
 
   it("stops at human_review before designBuilder (no site) for a low-quality business", async () => {
