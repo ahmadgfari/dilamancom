@@ -1,4 +1,4 @@
-import type { LlmClient } from "./types.js";
+import type { UsageLlmClient } from "./types.js";
 
 export interface GenAiLike {
   models: {
@@ -17,7 +17,7 @@ export interface GenAiLike {
   };
 }
 
-export class GeminiClient implements LlmClient {
+export class GeminiClient implements UsageLlmClient {
   private readonly timeoutMs: number;
 
   constructor(
@@ -28,6 +28,13 @@ export class GeminiClient implements LlmClient {
   }
 
   async generate(prompt: string, opts: { model: string; temperature: number }): Promise<string> {
+    return (await this.generateWithUsage(prompt, opts)).text;
+  }
+
+  async generateWithUsage(
+    prompt: string,
+    opts: { model: string; temperature: number },
+  ): Promise<{ text: string; totalTokens: number }> {
     let lastError: unknown;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -45,7 +52,7 @@ export class GeminiClient implements LlmClient {
               `output=${usage.candidatesTokenCount ?? 0} total=${usage.totalTokenCount ?? 0}`,
           );
         }
-        return response.text ?? "";
+        return { text: response.text ?? "", totalTokens: usage?.totalTokenCount ?? 0 };
       } catch (err) {
         lastError = err;
       }

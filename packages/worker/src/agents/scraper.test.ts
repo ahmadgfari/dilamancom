@@ -29,4 +29,14 @@ describe("runScraper", () => {
       runScraper("no-such-place", { places: new FakePlacesProvider() }),
     ).rejects.toThrow(/unknown place/);
   });
+
+  it("surfaces a non-null photoRef for a good business", async () => {
+    const s = await runScraper("fixture-place-id-bu-imas", { places: new FakePlacesProvider() });
+    expect(s.photoRef).toBe("fake-photo");
+  });
+
+  it("has a null photoRef for the human_review business", async () => {
+    const s = await runScraper(FAKE_HUMAN_REVIEW_PLACE_ID, { places: new FakePlacesProvider() });
+    expect(s.photoRef).toBeNull();
+  });
 });

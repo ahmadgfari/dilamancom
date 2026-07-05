@@ -11,12 +11,14 @@ vi.mock("@google/genai", () => ({
   },
 }));
 
-const { makeLlm } = await import("./index.js");
+const { makeLlm, makeImageSource } = await import("./index.js");
+const { FakeImageSource } = await import("./images/fake.js");
+const { GooglePlacePhotoSource } = await import("./images/google.js");
 
 function config(overrides: Partial<Config> = {}): Config {
   return {
     databaseUrl: "unused", redisUrl: "unused", geminiApiKey: "x",
-    llmProvider: "gemini", placesProvider: "fake", scouterMaxResults: 10,
+    llmProvider: "gemini", placesProvider: "fake", imageSource: "fake", scouterMaxResults: 10,
     sitesDir: "unused", port: 3000,
     ...overrides,
   };
@@ -33,5 +35,17 @@ describe("makeLlm", () => {
   it("ignores timeoutMs for the fake provider (returns a FakeLlmClient)", () => {
     const llm = makeLlm(config({ llmProvider: "fake" }), { timeoutMs: 50 });
     expect(llm).toBeInstanceOf(FakeLlmClient);
+  });
+});
+
+describe("makeImageSource", () => {
+  it("returns a FakeImageSource when config.imageSource is fake", () => {
+    const source = makeImageSource(config({ imageSource: "fake" }));
+    expect(source).toBeInstanceOf(FakeImageSource);
+  });
+
+  it("returns a GooglePlacePhotoSource when config.imageSource is google", () => {
+    const source = makeImageSource(config({ imageSource: "google", googleMapsApiKey: "maps-key" }));
+    expect(source).toBeInstanceOf(GooglePlacePhotoSource);
   });
 });

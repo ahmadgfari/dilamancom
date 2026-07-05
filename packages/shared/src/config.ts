@@ -6,6 +6,7 @@ const EnvSchema = z.object({
   GEMINI_API_KEY: z.string().min(1),
   LLM_PROVIDER: z.enum(["gemini", "fake"]).optional().default("fake"),
   PLACES_PROVIDER: z.enum(["google", "fake"]).optional().default("fake"),
+  IMAGE_SOURCE: z.enum(["google", "fake"]).optional().default("fake"),
   SCOUTER_MAX_RESULTS: z.string().optional().default("10"),
   SCOUTER_TARGET_PLACE_ID: z.string().optional(),
   GOOGLE_MAPS_API_KEY: z.string().optional(),
@@ -19,6 +20,7 @@ export interface Config {
   geminiApiKey: string;
   llmProvider: "gemini" | "fake";
   placesProvider: "google" | "fake";
+  imageSource: "google" | "fake";
   scouterMaxResults: number;
   scouterTargetPlaceId?: string;
   googleMapsApiKey?: string;
@@ -34,6 +36,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     geminiApiKey: parsed.GEMINI_API_KEY,
     llmProvider: parsed.LLM_PROVIDER,
     placesProvider: parsed.PLACES_PROVIDER,
+    imageSource: parsed.IMAGE_SOURCE,
     scouterMaxResults: Number(parsed.SCOUTER_MAX_RESULTS),
     scouterTargetPlaceId: parsed.SCOUTER_TARGET_PLACE_ID,
     googleMapsApiKey: parsed.GOOGLE_MAPS_API_KEY,

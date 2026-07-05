@@ -56,6 +56,9 @@ export class PrismaRepo implements PipelineRepo {
     slug: string;
     buildPath: string;
     designToken: DesignToken;
+    imageCount: number;
+    totalImageKb: number;
+    llmTokens: number;
   }): Promise<string> {
     const site = await this.prisma.generatedSite.upsert({
       where: { slug: input.slug },
@@ -66,8 +69,17 @@ export class PrismaRepo implements PipelineRepo {
         buildPath: input.buildPath,
         designToken: input.designToken,
         templateType: input.designToken.templateType,
+        imageCount: input.imageCount,
+        totalImageKb: input.totalImageKb,
+        llmTokens: input.llmTokens,
       },
-      update: { jobId: input.jobId, buildPath: input.buildPath },
+      update: {
+        jobId: input.jobId,
+        buildPath: input.buildPath,
+        imageCount: input.imageCount,
+        totalImageKb: input.totalImageKb,
+        llmTokens: input.llmTokens,
+      },
     });
     return site.id;
   }

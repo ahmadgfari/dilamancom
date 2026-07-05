@@ -36,6 +36,7 @@ export class FakePlacesProvider implements PlacesProvider {
       phone: nulled ? null : b.phone,
       website: b.hasWebsite ? "https://example.com" : null,
       mainPhotoUrl: nulled ? null : b.photo,
+      photoRef: nulled ? null : "fake-photo",
       hours: nulled ? null : b.hours,
       rating: b.rating,
       reviewCount: b.reviewCount,

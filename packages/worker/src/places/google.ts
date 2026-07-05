@@ -73,6 +73,7 @@ export class GooglePlacesProvider implements PlacesProvider {
       mainPhotoUrl: r.photos?.[0]?.photo_reference
         ? `https://maps.googleapis.com/maps/api/place/photo?maxwidth=1200&photo_reference=${r.photos[0].photo_reference}&key=${this.apiKey}`
         : null,
+      photoRef: r.photos?.[0]?.photo_reference ?? null,
       hours,
       rating: r.rating ?? null,
       reviewCount: r.user_ratings_total ?? null,

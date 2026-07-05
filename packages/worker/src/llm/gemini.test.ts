@@ -66,3 +66,24 @@ describe("GeminiClient", () => {
     }
   });
 });
+
+describe("GeminiClient.generateWithUsage", () => {
+  it("returns text and the total token count from usageMetadata", async () => {
+    const ai = {
+      models: {
+        generateContent: vi.fn(async () => ({
+          text: "hello",
+          usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5, totalTokenCount: 15 },
+        })),
+      },
+    };
+    const out = await new GeminiClient(ai as never).generateWithUsage("p", { model: "gemini-2.5-pro", temperature: 0.2 });
+    expect(out).toEqual({ text: "hello", totalTokens: 15 });
+  });
+
+  it("reports 0 tokens when usageMetadata is absent", async () => {
+    const ai = { models: { generateContent: vi.fn(async () => ({ text: "x" })) } };
+    const out = await new GeminiClient(ai as never).generateWithUsage("p", { model: "gemini-2.5-pro", temperature: 0.2 });
+    expect(out.totalTokens).toBe(0);
+  });
+});

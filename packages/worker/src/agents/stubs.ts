@@ -1,13 +1,7 @@
-import { FIXTURE_DESIGN_TOKEN } from "@dilaman/shared";
 import type { AgentDeps, PipelineStateShape } from "./deps.js";
 
 type Update = Promise<Partial<PipelineStateShape>>;
 type Stub = (state: PipelineStateShape, deps: AgentDeps) => Update;
-
-// SP2 replaces with real Gemini design agent.
-export const designBuilderStub: Stub = async () => ({
-  designToken: FIXTURE_DESIGN_TOKEN,
-});
 
 // SP3 replaces with real Playwright QA agent.
 export const qaValidatorStub: Stub = async () => ({ qaPassed: true });

@@ -11,11 +11,11 @@ const LEAD: BusinessLead = {
 };
 const FULL: ScrapedData = {
   name: "Warung Nasi Bu Imas", phone: "+6281234567890", websiteStatus: "none",
-  mainPhotoUrl: "https://photo", hours: { senin: "08-21" }, rating: 4.6, reviewCount: 214,
+  mainPhotoUrl: "https://photo", photoRef: "fake-photo", hours: { senin: "08-21" }, rating: 4.6, reviewCount: 214,
   lat: -6.88, lng: 107.61, address: "Jl. Dago 123",
 };
 const EMPTY: ScrapedData = {
-  name: "Warung Sepi", phone: null, websiteStatus: "none", mainPhotoUrl: null, hours: null,
+  name: "Warung Sepi", phone: null, websiteStatus: "none", mainPhotoUrl: null, photoRef: null, hours: null,
   rating: 3.5, reviewCount: 8, lat: -6.89, lng: 107.61, address: null,
 };
 const deps = (over: Partial<Parameters<typeof runOrchestrator>[1]> = {}) => ({
