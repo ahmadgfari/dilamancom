@@ -20,30 +20,30 @@ describe("buildResearcherPrompt", () => {
 
 describe("runResearcher", () => {
   it("parses the LLM output into a BusinessProfile", async () => {
-    const profile = await runResearcher(LEAD, { llm: new FakeLlmClient() });
+    const profile = await runResearcher(LEAD, { llm: new FakeLlmClient(), modelPro: "test-pro" });
     expect(profile.language).toBe("id");
     expect(Array.isArray(profile.inferredServices)).toBe(true);
     expect(["friendly_local", "professional", "casual"]).toContain(profile.tone);
   });
 
-  it("calls the LLM with the exact Gemini Pro model/temperature", async () => {
+  it("calls the LLM with the configured pro model/temperature", async () => {
     const llm: LlmClient = { generate: vi.fn(async () => JSON.stringify({
       descriptionDraft: "d", inferredServices: [], socialLinks: {}, tone: "professional", language: "id",
     })) };
-    await runResearcher(LEAD, { llm });
+    await runResearcher(LEAD, { llm, modelPro: "test-pro" });
     expect(llm.generate).toHaveBeenCalledWith(
       expect.any(String),
-      { model: "gemini-2.5-pro", temperature: 0.5 },
+      { model: "test-pro", temperature: 0.5 },
     );
   });
 
   it("throws on malformed LLM output", async () => {
     const llm = { generate: vi.fn(async () => "{not json") };
-    await expect(runResearcher(LEAD, { llm })).rejects.toThrow();
+    await expect(runResearcher(LEAD, { llm, modelPro: "test-pro" })).rejects.toThrow();
   });
 
   it("throws a ResearcherParseError (not a raw SyntaxError) on malformed LLM output", async () => {
     const llm = { generate: vi.fn(async () => "not json at all") };
-    await expect(runResearcher(LEAD, { llm })).rejects.toBeInstanceOf(ResearcherParseError);
+    await expect(runResearcher(LEAD, { llm, modelPro: "test-pro" })).rejects.toBeInstanceOf(ResearcherParseError);
   });
 });

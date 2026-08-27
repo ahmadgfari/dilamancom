@@ -19,6 +19,7 @@ function config(overrides: Partial<Config> = {}): Config {
   return {
     databaseUrl: "unused", redisUrl: "unused", geminiApiKey: "x",
     llmProvider: "gemini", placesProvider: "fake", imageSource: "fake", scouterMaxResults: 10,
+    dashscopeApiKey: "", dashscopeBaseUrl: "unused", modelFast: "test-fast", modelPro: "test-pro",
     sitesDir: "unused", port: 3000,
     ...overrides,
   };

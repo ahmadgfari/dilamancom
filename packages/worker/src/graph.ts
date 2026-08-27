@@ -43,7 +43,7 @@ type AgentFn = (state: PipelineStateShape, deps: AgentDeps) => Promise<Partial<P
 
 const researcherNode: AgentFn = async (state, deps) => {
   if (!state.lead) throw new Error("researcher requires lead in state");
-  return { profile: await runResearcher(state.lead, { llm: deps.llm }) };
+  return { profile: await runResearcher(state.lead, { llm: deps.llm, modelPro: deps.modelPro }) };
 };
 
 const scraperNode: AgentFn = async (state, deps) => {
@@ -60,7 +60,8 @@ const orchestratorNode: AgentFn = async (state, deps) => {
     {
       llm: deps.llm,
       slugExists: (slug) => deps.repo.slugExists(slug),
-      reResearch: () => runResearcher(lead, { llm: deps.llm }, { broader: true }),
+      reResearch: () => runResearcher(lead, { llm: deps.llm, modelPro: deps.modelPro }, { broader: true }),
+      modelPro: deps.modelPro,
     },
   );
   if (decision === "human_review" || !bundle) return { decision: "human_review", bundle: null };
@@ -74,6 +75,7 @@ const designBuilderNode: AgentFn = async (state, deps) => {
     llm: deps.llm,
     imageSource: deps.imageSource,
     paletteExtractor: deps.paletteExtractor,
+    modelPro: deps.modelPro,
   });
   return { designToken: token, designTokens: tokens };
 };

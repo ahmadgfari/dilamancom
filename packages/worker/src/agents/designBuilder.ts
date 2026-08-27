@@ -65,7 +65,7 @@ export function buildDesignBuilderPrompt(bundle: BusinessBundle, template: Templ
 
 export async function runDesignBuilder(
   bundle: BusinessBundle,
-  deps: { llm: UsageLlmClient; imageSource: ImageSource; paletteExtractor: PaletteExtractor },
+  deps: { llm: UsageLlmClient; imageSource: ImageSource; paletteExtractor: PaletteExtractor; modelPro: string },
 ): Promise<{ token: DesignToken; tokens: number }> {
   const template = pickTemplate(bundle.lead.category);
   const fonts = fontsFor(template);
@@ -83,7 +83,7 @@ export async function runDesignBuilder(
 
   const { text, totalTokens } = await deps.llm.generateWithUsage(
     buildDesignBuilderPrompt(bundle, template),
-    { model: "gemini-2.5-pro", temperature: 0.4 },
+    { model: deps.modelPro, temperature: 0.4 },
   );
   let pick: { layoutVariant?: string; heroStyle?: string };
   try {

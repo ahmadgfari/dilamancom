@@ -58,6 +58,7 @@ export class WebBuilder {
   constructor(
     private readonly llm: UsageLlmClient,
     private readonly imageSource: ImageSource,
+    private readonly opts: { modelPro: string },
   ) {}
 
   async generate(
@@ -67,7 +68,7 @@ export class WebBuilder {
   ): Promise<{ html: string; imageCount: number; totalImageKb: number; tokens: number }> {
     const { text, totalTokens } = await this.llm.generateWithUsage(
       buildWebBuilderPrompt(bundle, token),
-      { model: "gemini-2.5-pro", temperature: 0.2 },
+      { model: this.opts.modelPro, temperature: 0.2 },
     );
     let html = extractHtml(text); // MalformedOutputError propagates
 

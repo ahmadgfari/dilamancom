@@ -32,6 +32,8 @@ function makeDeps(overrides: Partial<AgentDeps> = {}): AgentDeps {
     places: new FakePlacesProvider(),
     imageSource: new FakeImageSource(),
     paletteExtractor: new VibrantPaletteExtractor(),
+    modelFast: "test-fast",
+    modelPro: "test-pro",
     onStep: vi.fn(async () => undefined),
     ...overrides,
   };

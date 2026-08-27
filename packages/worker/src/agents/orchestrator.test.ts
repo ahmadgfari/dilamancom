@@ -22,6 +22,7 @@ const deps = (over: Partial<Parameters<typeof runOrchestrator>[1]> = {}) => ({
   llm: new FakeLlmClient(),
   slugExists: async () => false,
   reResearch: vi.fn(async () => FAKE_PROFILE),
+  modelPro: "test-pro",
   ...over,
 });
 
@@ -108,12 +109,12 @@ describe("runOrchestrator", () => {
     expect(r.decision).toBe("proceed");
   });
 
-  it("calls the LLM with the exact Gemini Pro model/temperature", async () => {
+  it("calls the LLM with the configured pro model/temperature", async () => {
     const llm: LlmClient = { generate: vi.fn(async () => FAKE_ORCHESTRATOR_DESCRIPTION) };
     await runOrchestrator({ lead: LEAD, profile: FAKE_PROFILE, scraped: FULL }, deps({ llm }));
     expect(llm.generate).toHaveBeenCalledWith(
       expect.any(String),
-      { model: "gemini-2.5-pro", temperature: 0.3 },
+      { model: "test-pro", temperature: 0.3 },
     );
   });
 });

@@ -24,11 +24,11 @@ export function buildResearcherPrompt(lead: BusinessLead, opts: { broader?: bool
 
 export async function runResearcher(
   lead: BusinessLead,
-  deps: { llm: LlmClient },
+  deps: { llm: LlmClient; modelPro: string },
   opts: { broader?: boolean } = {},
 ): Promise<BusinessProfile> {
   const raw = await deps.llm.generate(buildResearcherPrompt(lead, opts), {
-    model: "gemini-2.5-pro",
+    model: deps.modelPro,
     temperature: 0.5,
   });
   let json: Record<string, unknown>;

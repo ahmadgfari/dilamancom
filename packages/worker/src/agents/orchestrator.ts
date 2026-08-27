@@ -59,6 +59,7 @@ export async function runOrchestrator(
     llm: LlmClient;
     slugExists: (slug: string) => Promise<boolean>;
     reResearch: () => Promise<BusinessProfile>;
+    modelPro: string;
   },
 ): Promise<{ bundle: BusinessBundle | null; decision: "proceed" | "human_review"; qualityScore: number }> {
   const qualityScore = computeQualityScore(input.scraped);
@@ -76,7 +77,7 @@ export async function runOrchestrator(
   const slug = await generateSlug(input.lead.name, deps.slugExists);
   const description = await deps.llm.generate(
     buildOrchestratorPrompt(input.lead, profile, input.scraped),
-    { model: "gemini-2.5-pro", temperature: 0.3 },
+    { model: deps.modelPro, temperature: 0.3 },
   );
 
   const bundle = BusinessBundleSchema.parse({

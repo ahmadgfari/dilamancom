@@ -57,7 +57,7 @@ describe("assertHeroImageReferenced", () => {
 
 describe("WebBuilder (full pipeline on fakes)", () => {
   it("produces compiled, image-optimized HTML with JSON-LD", async () => {
-    const wb = new WebBuilder(new FakeLlmClient(), new FakeImageSource());
+    const wb = new WebBuilder(new FakeLlmClient(), new FakeImageSource(), { modelPro: "test-pro" });
     const out = await wb.generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN, { outDir: dir });
     expect(out.html).toContain("<style>"); // critical CSS inlined
     expect(out.html.toLowerCase()).toContain(FIXTURE_DESIGN_TOKEN.primaryColor.toLowerCase());
@@ -68,17 +68,17 @@ describe("WebBuilder (full pipeline on fakes)", () => {
     expect((await stat(join(dir, "images", "hero-400.webp"))).size).toBeGreaterThan(0);
   });
 
-  it("passes model gemini-2.5-pro temperature 0.2 and returns token usage", async () => {
+  it("passes the configured pro model temperature 0.2 and returns token usage", async () => {
     const gen = vi.fn(async () => ({ text: await new FakeLlmClient().generate("[[agent:web_builder]]"), totalTokens: 42 }));
     const llm: UsageLlmClient = { generate: vi.fn(async () => ""), generateWithUsage: gen };
-    const out = await new WebBuilder(llm, new FakeImageSource()).generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN, { outDir: dir });
-    expect(gen).toHaveBeenCalledWith(expect.any(String), { model: "gemini-2.5-pro", temperature: 0.2 });
+    const out = await new WebBuilder(llm, new FakeImageSource(), { modelPro: "test-pro" }).generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN, { outDir: dir });
+    expect(gen).toHaveBeenCalledWith(expect.any(String), { model: "test-pro", temperature: 0.2 });
     expect(out.tokens).toBe(42);
   });
 
   it("builds a no-image site when photoRef is null (still valid, no picture)", async () => {
     const noPhoto = { ...FIXTURE_BUNDLE, scraped: { ...FIXTURE_BUNDLE.scraped, photoRef: null } };
-    const out = await new WebBuilder(new FakeLlmClient(), new FakeImageSource()).generate(noPhoto, FIXTURE_DESIGN_TOKEN, { outDir: dir });
+    const out = await new WebBuilder(new FakeLlmClient(), new FakeImageSource(), { modelPro: "test-pro" }).generate(noPhoto, FIXTURE_DESIGN_TOKEN, { outDir: dir });
     expect(out.imageCount).toBe(0);
     expect(out.html).not.toContain("<picture");
     expect(out.html).toContain("application/ld+json");
@@ -86,7 +86,7 @@ describe("WebBuilder (full pipeline on fakes)", () => {
 
   it("propagates MalformedOutputError without retrying the LLM call", async () => {
     const llm = stubUsageLlm("no html document here at all");
-    const wb = new WebBuilder(llm, new FakeImageSource());
+    const wb = new WebBuilder(llm, new FakeImageSource(), { modelPro: "test-pro" });
     await expect(wb.generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN, { outDir: dir })).rejects.toBeInstanceOf(
       MalformedOutputError,
     );
@@ -104,7 +104,7 @@ describe("WebBuilder (full pipeline on fakes)", () => {
     ].join("\n");
     const llm = stubUsageLlm(noJsonLd);
     const noPhoto = { ...FIXTURE_BUNDLE, scraped: { ...FIXTURE_BUNDLE.scraped, photoRef: null } };
-    await expect(new WebBuilder(llm, new FakeImageSource()).generate(noPhoto, FIXTURE_DESIGN_TOKEN, { outDir: dir })).rejects.toBeInstanceOf(
+    await expect(new WebBuilder(llm, new FakeImageSource(), { modelPro: "test-pro" }).generate(noPhoto, FIXTURE_DESIGN_TOKEN, { outDir: dir })).rejects.toBeInstanceOf(
       PostGenAssertError,
     );
   });
@@ -125,13 +125,13 @@ describe("WebBuilder (full pipeline on fakes)", () => {
     // no <picture>/hero <img>, rewriteHeroSrcset silently no-ops and the final
     // HTML references no hero image at all.
     await expect(
-      new WebBuilder(llm, new FakeImageSource()).generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN, { outDir: dir }),
+      new WebBuilder(llm, new FakeImageSource(), { modelPro: "test-pro" }).generate(FIXTURE_BUNDLE, FIXTURE_DESIGN_TOKEN, { outDir: dir }),
     ).rejects.toBeInstanceOf(PostGenAssertError);
   });
 
   it("degrades to a no-image site (does not fail the job) when the image fetch throws (e.g. Places photo 403)", async () => {
     const failingImageSource = { fetch: vi.fn(async () => { throw new Error("places photo 403"); }) };
-    const out = await new WebBuilder(new FakeLlmClient(), failingImageSource).generate(
+    const out = await new WebBuilder(new FakeLlmClient(), failingImageSource, { modelPro: "test-pro" }).generate(
       FIXTURE_BUNDLE,
       FIXTURE_DESIGN_TOKEN,
       { outDir: dir },
@@ -154,7 +154,7 @@ describe("WebBuilder (full pipeline on fakes)", () => {
     ].join("\n");
     const llm = stubUsageLlm(oversized);
     const noPhoto = { ...FIXTURE_BUNDLE, scraped: { ...FIXTURE_BUNDLE.scraped, photoRef: null } };
-    await expect(new WebBuilder(llm, new FakeImageSource()).generate(noPhoto, FIXTURE_DESIGN_TOKEN, { outDir: dir })).rejects.toBeInstanceOf(
+    await expect(new WebBuilder(llm, new FakeImageSource(), { modelPro: "test-pro" }).generate(noPhoto, FIXTURE_DESIGN_TOKEN, { outDir: dir })).rejects.toBeInstanceOf(
       PostGenAssertError,
     );
   });

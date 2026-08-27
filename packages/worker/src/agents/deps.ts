@@ -48,6 +48,10 @@ export interface AgentDeps {
   places: PlacesProvider;
   imageSource: ImageSource;
   paletteExtractor: PaletteExtractor;
+  /** Fast-tier model id from config (Scouter). */
+  modelFast: string;
+  /** Pro-tier model id from config (Researcher/Orchestrator/Design/Web Builder). */
+  modelPro: string;
   onStep?: (agent: string, status: JobStatus) => Promise<void>;
 }
 

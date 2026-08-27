@@ -65,7 +65,7 @@ export async function runDiscoveryJob(
   try {
     const leads = await runScouter(
       { locality: job.locality ?? "unknown", category },
-      { places, llm, maxResults: config.scouterMaxResults },
+      { places, llm, maxResults: config.scouterMaxResults, modelFast: config.modelFast },
     );
     let childCount = 0;
     for (const lead of leads) {
@@ -112,7 +112,7 @@ export async function runBuildJob(
     // can bound its (slower, whole-page) calls independently of the graph's default LLM.
     const webLlm = makeLlm(config, { timeoutMs: opts.webBuilderTimeoutMs });
     const imageSource = makeImageSource(config);
-    const webBuilder = new WebBuilder(webLlm, imageSource);
+    const webBuilder = new WebBuilder(webLlm, imageSource, { modelPro: config.modelPro });
 
     const graph = buildGraph(
       {
@@ -123,6 +123,8 @@ export async function runBuildJob(
         places,
         imageSource,
         paletteExtractor: new VibrantPaletteExtractor(),
+        modelFast: config.modelFast,
+        modelPro: config.modelPro,
         onStep: async (agent, status) => {
           await prisma.pipelineJob.update({ where: { id: jobId }, data: { status, currentAgent: agent } });
         },

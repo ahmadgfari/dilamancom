@@ -16,7 +16,7 @@ describe("buildScouterPrompt", () => {
 });
 
 describe("runScouter", () => {
-  const deps = () => ({ places: new FakePlacesProvider(), llm: new FakeLlmClient(), maxResults: 10 });
+  const deps = () => ({ places: new FakePlacesProvider(), llm: new FakeLlmClient(), maxResults: 10, modelFast: "test-fast" });
 
   it("keeps only LLM-approved leads (drops active-website + low-rating)", async () => {
     const leads = await runScouter({ locality: "bandung-dago" }, deps());
@@ -47,11 +47,11 @@ describe("runScouter", () => {
       details: vi.fn(),
     };
     const llm: LlmClient = { generate: vi.fn(async () => JSON.stringify({ keep: ["np1"] })) };
-    const leads = await runScouter({ locality: "bandung-dago" }, { places: places as any, llm, maxResults: 10 });
+    const leads = await runScouter({ locality: "bandung-dago" }, { places: places as any, llm, maxResults: 10, modelFast: "test-fast" });
     expect(leads).toHaveLength(0);
     expect(llm.generate).toHaveBeenCalledWith(
       expect.any(String),
-      { model: "gemini-2.5-flash", temperature: 0.1 },
+      { model: "test-fast", temperature: 0.1 },
     );
   });
 
@@ -59,7 +59,7 @@ describe("runScouter", () => {
     const places = new FakePlacesProvider();
     const llm = { generate: vi.fn(async () => "not json at all") };
     await expect(
-      runScouter({ locality: "bandung-dago" }, { places, llm, maxResults: 10 }),
+      runScouter({ locality: "bandung-dago" }, { places, llm, maxResults: 10, modelFast: "test-fast" }),
     ).rejects.toBeInstanceOf(ScouterParseError);
   });
 });

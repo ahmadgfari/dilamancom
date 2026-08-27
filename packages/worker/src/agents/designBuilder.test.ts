@@ -15,6 +15,7 @@ const deps = () => ({
   llm: new FakeLlmClient(),
   imageSource: new FakeImageSource(),
   paletteExtractor: new VibrantPaletteExtractor(),
+  modelPro: "test-pro",
 });
 
 describe("pickTemplate", () => {
@@ -65,11 +66,11 @@ describe("runDesignBuilder", () => {
     expect(tokens).toBe(0); // fake llm reports 0
   });
 
-  it("calls the LLM at gemini-2.5-pro temperature 0.4", async () => {
+  it("calls the LLM at the configured pro model temperature 0.4", async () => {
     const spy = vi.fn(async () => ({ text: JSON.stringify({ layoutVariant: "hero-top", heroStyle: "photo-overlay" }), totalTokens: 7 }));
     const llm: UsageLlmClient = { generate: vi.fn(async () => ""), generateWithUsage: spy };
     const { tokens } = await runDesignBuilder(FIXTURE_BUNDLE, { ...deps(), llm });
-    expect(spy).toHaveBeenCalledWith(expect.any(String), { model: "gemini-2.5-pro", temperature: 0.4 });
+    expect(spy).toHaveBeenCalledWith(expect.any(String), { model: "test-pro", temperature: 0.4 });
     expect(tokens).toBe(7);
   });
 

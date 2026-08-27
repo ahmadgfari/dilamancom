@@ -21,11 +21,11 @@ export function buildScouterPrompt(leads: PlaceLead[]): string {
 
 export async function runScouter(
   input: { locality: string; category?: string },
-  deps: { places: PlacesProvider; llm: LlmClient; maxResults: number },
+  deps: { places: PlacesProvider; llm: LlmClient; maxResults: number; modelFast: string },
 ): Promise<BusinessLead[]> {
   const candidates = await deps.places.search(input.locality, input.category);
   const raw = await deps.llm.generate(buildScouterPrompt(candidates), {
-    model: "gemini-2.5-flash",
+    model: deps.modelFast,
     temperature: 0.1,
   });
   let parsed: { keep?: string[] };
