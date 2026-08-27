@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import type { Config } from "@dilaman/shared";
 import { FakeLlmClient } from "./llm/fake.js";
+import { DashScopeClient } from "./llm/dashscope.js";
 
 // Stub out @google/genai so makeLlm's `new GoogleGenAI(...)` never hits the network.
 // generateContent hangs forever, so the only way `generate()` resolves/rejects is via
@@ -36,6 +37,25 @@ describe("makeLlm", () => {
   it("ignores timeoutMs for the fake provider (returns a FakeLlmClient)", () => {
     const llm = makeLlm(config({ llmProvider: "fake" }), { timeoutMs: 50 });
     expect(llm).toBeInstanceOf(FakeLlmClient);
+  });
+
+  it("returns a DashScopeClient when the provider is dashscope", () => {
+    const llm = makeLlm(config({ llmProvider: "dashscope" }));
+    expect(llm).toBeInstanceOf(DashScopeClient);
+  });
+
+  it("wires opts.timeoutMs into the DashScopeClient it constructs", async () => {
+    const fetchStub = vi.fn(() => new Promise(() => {}));
+    vi.stubGlobal("fetch", fetchStub);
+    try {
+      const llm = makeLlm(config({ llmProvider: "dashscope" }), { timeoutMs: 50 });
+      await expect(
+        llm.generate("prompt", { model: "qwen-flash", temperature: 0.1 }),
+      ).rejects.toThrow(/timed out after 50ms/i);
+      expect(fetchStub).toHaveBeenCalled(); // proves the dashscope branch (not Gemini) ran
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

@@ -13,6 +13,7 @@ import { PrismaRepo } from "./repo.js";
 import { DiskSiteWriter } from "./sites.js";
 import { WebBuilder } from "./webbuilder/builder.js";
 import { GeminiClient } from "./llm/gemini.js";
+import { DashScopeClient } from "./llm/dashscope.js";
 import { FakeLlmClient } from "./llm/fake.js";
 import type { LlmClient, UsageLlmClient } from "./llm/types.js";
 import { FakePlacesProvider } from "./places/fake.js";
@@ -25,9 +26,16 @@ import { VibrantPaletteExtractor } from "./images/palette.js";
 import { runScouter } from "./agents/scouter.js";
 
 export function makeLlm(config: Config, opts: { timeoutMs?: number } = {}): UsageLlmClient {
-  return config.llmProvider === "fake"
-    ? new FakeLlmClient()
-    : new GeminiClient(new GoogleGenAI({ apiKey: config.geminiApiKey }), { timeoutMs: opts.timeoutMs });
+  switch (config.llmProvider) {
+    case "fake":
+      return new FakeLlmClient();
+    case "dashscope":
+      return new DashScopeClient(config.dashscopeApiKey, config.dashscopeBaseUrl, undefined, {
+        timeoutMs: opts.timeoutMs,
+      });
+    case "gemini":
+      return new GeminiClient(new GoogleGenAI({ apiKey: config.geminiApiKey }), { timeoutMs: opts.timeoutMs });
+  }
 }
 
 function makePlaces(config: Config): PlacesProvider {
