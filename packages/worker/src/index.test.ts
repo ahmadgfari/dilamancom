@@ -44,6 +44,11 @@ describe("makeLlm", () => {
     expect(llm).toBeInstanceOf(DashScopeClient);
   });
 
+  it("throws on an unknown provider instead of silently returning undefined", () => {
+    const unknown = "openai" as unknown as Config["llmProvider"];
+    expect(() => makeLlm(config({ llmProvider: unknown }))).toThrow(/unknown llm provider/i);
+  });
+
   it("wires opts.timeoutMs into the DashScopeClient it constructs", async () => {
     const fetchStub = vi.fn(() => new Promise(() => {}));
     vi.stubGlobal("fetch", fetchStub);

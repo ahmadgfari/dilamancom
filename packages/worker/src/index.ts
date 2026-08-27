@@ -35,6 +35,10 @@ export function makeLlm(config: Config, opts: { timeoutMs?: number } = {}): Usag
       });
     case "gemini":
       return new GeminiClient(new GoogleGenAI({ apiKey: config.geminiApiKey }), { timeoutMs: opts.timeoutMs });
+    default:
+      // Config's llmProvider union makes this unreachable today; the guard fails
+      // loudly if a provider is added to Config but not wired here.
+      throw new Error(`Unknown LLM provider: ${config.llmProvider as string}`);
   }
 }
 
