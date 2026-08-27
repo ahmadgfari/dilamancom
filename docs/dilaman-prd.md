@@ -168,7 +168,6 @@ All agents communicate via **LangGraph's shared state object** (typed `TypedDict
 > `MODEL_TIER_FAST`/`MODEL_TIER_PRO`. The table above shows the Gemini defaults,
 > which still apply for `LLM_PROVIDER=gemini`.
 
-
 **Cost Optimization Strategy:**
 - Use **Gemini 2.5 Flash** for high-volume, low-complexity tasks (Scouter, Sales Agent) — ~$0.0001/1K input tokens, $0.0004/1K output tokens
 - Use **Gemini 2.5 Pro** for complex reasoning, code generation, and quality validation — ~$0.00125/1K input tokens, $0.005/1K output tokens

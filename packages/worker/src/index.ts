@@ -120,7 +120,7 @@ export async function runBuildJob(
     if (!job.businessId) throw new Error(`build job ${jobId} has no businessId`);
     const { lead, placeId } = await repo.loadBusinessLead(job.businessId);
 
-    // The web builder gets its own LLM (fake or Gemini-with-timeout) so opts.webBuilderTimeoutMs
+    // The web builder gets its own LLM (fake or real-with-timeout) so opts.webBuilderTimeoutMs
     // can bound its (slower, whole-page) calls independently of the graph's default LLM.
     const webLlm = makeLlm(config, { timeoutMs: opts.webBuilderTimeoutMs });
     const imageSource = makeImageSource(config);

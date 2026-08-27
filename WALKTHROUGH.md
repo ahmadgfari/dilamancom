@@ -70,8 +70,8 @@ Notes:
 
 ### Alternative LLM provider: DashScope (Aliyun)
 
-Instead of Gemini you can run the four LLM agents (Scouter, Researcher,
-Orchestrator, Design + Web Builder) against **Aliyun DashScope's
+Instead of Gemini you can run the five LLM agents (Scouter, Researcher,
+Orchestrator, Design Builder, Web Builder) against **Aliyun DashScope's
 OpenAI-compatible endpoint**. No `GEMINI_API_KEY` needed in that case;
 `PLACES_PROVIDER`/`IMAGE_SOURCE` stay Google (or fake) as above.
 

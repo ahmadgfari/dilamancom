@@ -19,6 +19,23 @@ const EnvSchema = z.object({
   GOOGLE_MAPS_API_KEY: z.string().optional(),
   SITES_DIR: z.string().optional().default("./sites"),
   PORT: z.string().optional().default("3000"),
+}).superRefine((env, ctx) => {
+  // Fail fast at boot instead of 401-ing on every retried LLM call:
+  // the SELECTED provider must have its key.
+  if (env.LLM_PROVIDER === "dashscope" && !env.DASHSCOPE_API_KEY) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["DASHSCOPE_API_KEY"],
+      message: "DASHSCOPE_API_KEY must be set when LLM_PROVIDER=dashscope",
+    });
+  }
+  if (env.LLM_PROVIDER === "gemini" && !env.GEMINI_API_KEY) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["GEMINI_API_KEY"],
+      message: "GEMINI_API_KEY must be set when LLM_PROVIDER=gemini",
+    });
+  }
 });
 
 export interface Config {

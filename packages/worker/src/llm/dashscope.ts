@@ -89,7 +89,7 @@ export class DashScopeClient implements UsageLlmClient {
       } catch {
         // non-JSON error body — status alone is enough
       }
-      throw new Error(`DashScope request failed with status ${res.status}: ${detail}`);
+      throw new Error(`DashScope request failed with status ${res.status}${detail ? `: ${detail}` : ""}`);
     }
     return (await res.json()) as DashScopeResponse;
   }
