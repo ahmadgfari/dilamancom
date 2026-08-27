@@ -1,8 +1,8 @@
 # Dilaman — Real-Mode Walkthrough
 
-Run the pipeline against **real Google Gemini + Google Places** (real businesses, real AI-generated sites) instead of the zero-cost fakes.
+Run the pipeline against a **real LLM provider (Google Gemini or Aliyun DashScope/qwen) + Google Places** (real businesses, real AI-generated sites) instead of the zero-cost fakes.
 
-> **Cost warning.** Real mode spends money: Gemini tokens (~4 LLM calls per business) + Google Places SKUs (Text Search, Place Details, Place Photo) per business. Cap it with `SCOUTER_MAX_RESULTS=1` or pin one business with `SCOUTER_TARGET_PLACE_ID` while testing. See [Costs & caveats](#costs--caveats).
+> **Cost warning.** Real mode spends money: LLM tokens (~4–5 calls per business) + Google Places SKUs (Text Search, Place Details, Place Photo) per business when Places is real. Cap it with `SCOUTER_MAX_RESULTS=1` or pin one business with `SCOUTER_TARGET_PLACE_ID` while testing. See [Costs & caveats](#costs--caveats).
 
 Current pipeline state (SP0–SP2 merged): agents 1–6 real, **QA Validator (7) + Sales (8) are stubs** — sites generate and are served locally, but are **not** QA-gated or published to a public subdomain yet (that's SP3). So this walkthrough gets you a **real generated site served on localhost**, not a live public site.
 
@@ -18,6 +18,10 @@ Current pipeline state (SP0–SP2 merged): agents 1–6 real, **QA Validator (7)
 
 ## 2. Get a Gemini API key
 
+> **Using DashScope instead?** Skip this section — get a `DASHSCOPE_API_KEY` from the
+> Aliyun Model Studio console (**https://bailian.console.aliyun.com/** → API-KEY) and
+> jump to the DashScope subsection in [section 4](#4-configure-env-for-real-mode).
+
 1. Go to **https://aistudio.google.com/apikey**.
 2. Create an API key (attach it to a Google Cloud project with billing).
 3. Copy it — this is `GEMINI_API_KEY`.
@@ -27,6 +31,9 @@ Models used (must be available on your key): `gemini-2.5-pro` (Researcher/Orches
 ---
 
 ## 3. Get a Google Maps / Places API key
+
+> **Testing with fake Places/Images?** (e.g. DashScope LLM + `PLACES_PROVIDER=fake` to
+> try only the AI generation on the canned Bandung dataset) — skip this section.
 
 The code uses the **legacy Places API** via `@googlemaps/google-maps-services-js` — `textSearch`, `placeDetails`, `placePhoto`. Enable the legacy API, not "Places API (New)".
 
@@ -88,6 +95,9 @@ Notes:
 - Empty/unset `DASHSCOPE_BASE_URL` and `MODEL_TIER_*` fall back to the built-in
   endpoint and provider defaults (`qwen-flash`/`kimi-k3`); `MODEL_TIER_FAST`/
   `MODEL_TIER_PRO` override them for any model your key can serve.
+- **Cheapest real-DashScope test:** `LLM_PROVIDER=dashscope` with
+  `PLACES_PROVIDER=fake` + `IMAGE_SOURCE=fake` exercises all five agents on the
+  canned Bandung dataset (locality `"bandung-dago"`) and spends only DashScope tokens.
 - The cost warning still applies — real tokens cost money. Keep
   `SCOUTER_MAX_RESULTS=1` while testing.
 - After editing `.env`: `docker compose up -d --build` to pick it up.
@@ -123,6 +133,10 @@ JOB=$(curl -s -X POST localhost:3000/api/v1/jobs \
 echo "discovery job: $JOB"
 ```
 
+> **With `PLACES_PROVIDER=fake`** (e.g. the DashScope-only test path) the only locality
+> in the canned dataset is `"bandung-dago"` — use it verbatim instead:
+> `-d '{"locality":"bandung-dago"}'`.
+
 Poll until the discovery job completes and see its child build jobs:
 
 ```bash
@@ -139,7 +153,16 @@ ls sites/                                     # real slug, e.g. warung-xyz-1234
 open http://localhost:8080/sites/<slug>/
 ```
 
-Inspect what came from real Google + Gemini:
+Confirm the LLM provider really ran (one `[llm]` line per call, with token counts):
+
+```bash
+docker compose logs worker 2>&1 | grep '\[llm\]'
+# gemini:    [llm] gemini-2.5-flash tokens prompt=... output=... total=...
+# dashscope: [llm] qwen-flash tokens ...   (Scouter)
+#            [llm] kimi-k3 tokens ...       (Researcher/Orchestrator/Design/Web Builder)
+```
+
+Inspect what came from the real providers:
 
 ```bash
 # business row: real Places data (rating, address, coords, hero photo ref)
@@ -151,7 +174,7 @@ docker compose exec postgres psql -U dilaman -d dilaman \
   -c "SELECT slug, image_count, total_image_kb, llm_tokens FROM generated_sites ORDER BY created_at DESC LIMIT 5;"
 ```
 
-`llm_tokens` is the real per-site Gemini cost (Design + Web Builder) — this is your OQ-5 data point.
+`llm_tokens` is the real per-site LLM cost (Design + Web Builder) — this is your OQ-5 data point.
 
 ---
 
@@ -174,7 +197,7 @@ pnpm e2e                                                 # 2/2
 
 ## Costs & caveats
 
-**Per real business processed** (rough): ~4 Gemini calls (1 Flash scout-filter + Pro researcher/orchestrator/design/web) + 3 Places SKUs (Text Search, Place Details, Place Photo). Keep `SCOUTER_MAX_RESULTS` low while testing.
+**Per real business processed** (rough): ~4–5 LLM calls (1 fast-tier scout-filter + pro-tier researcher/orchestrator/design/web — Gemini or DashScope tiers, see section 4) + 3 Places SKUs (Text Search, Place Details, Place Photo) when Places is real. Keep `SCOUTER_MAX_RESULTS` low while testing.
 
 **Known real-mode issues** (fine for a one-shot manual test; must fix before running at volume — tracked in `.superpowers/sdd/progress.md`):
 
