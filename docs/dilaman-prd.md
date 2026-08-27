@@ -161,6 +161,14 @@ All agents communicate via **LangGraph's shared state object** (typed `TypedDict
 | QA Validator | Gemini 2.5 Pro | 0.2 | 1,500 | Code review + vision requires deterministic checks |
 | Sales Agent | Gemini 2.5 Flash | 0.6 | 800 | Message personalization benefits from creativity |
 
+> **Provider change note (2026-08):** Models are provider-driven via `LLM_PROVIDER`.
+> With `LLM_PROVIDER=dashscope` (Aliyun DashScope, OpenAI-compatible endpoint) the
+> defaults are **qwen-flash** (fast tier — Scouter) and **kimi-k3** (pro tier —
+> Researcher/Orchestrator/Design/Web Builder), overridable per deployment via
+> `MODEL_TIER_FAST`/`MODEL_TIER_PRO`. The table above shows the Gemini defaults,
+> which still apply for `LLM_PROVIDER=gemini`.
+
+
 **Cost Optimization Strategy:**
 - Use **Gemini 2.5 Flash** for high-volume, low-complexity tasks (Scouter, Sales Agent) — ~$0.0001/1K input tokens, $0.0004/1K output tokens
 - Use **Gemini 2.5 Pro** for complex reasoning, code generation, and quality validation — ~$0.00125/1K input tokens, $0.005/1K output tokens

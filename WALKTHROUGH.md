@@ -68,6 +68,30 @@ Notes:
 - `DATABASE_URL`/`REDIS_URL` in `.env` point at `localhost` (for host-side `pnpm` commands); inside Docker the compose file overrides them to the `postgres`/`redis` service hosts. Don't worry about the mismatch.
 - Provider knobs are independent — you can run e.g. real Gemini but fake Places (`LLM_PROVIDER=gemini`, `PLACES_PROVIDER=fake`) to test AI generation on the canned Bandung dataset without spending Places SKUs.
 
+### Alternative LLM provider: DashScope (Aliyun)
+
+Instead of Gemini you can run the four LLM agents (Scouter, Researcher,
+Orchestrator, Design + Web Builder) against **Aliyun DashScope's
+OpenAI-compatible endpoint**. No `GEMINI_API_KEY` needed in that case;
+`PLACES_PROVIDER`/`IMAGE_SOURCE` stay Google (or fake) as above.
+
+```dotenv
+LLM_PROVIDER=dashscope
+DASHSCOPE_API_KEY=sk-...your-dashscope-key
+# optional — defaults shown
+# DASHSCOPE_BASE_URL=https://ws-kgqwujzzn93j8yaq.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+# MODEL_TIER_FAST=qwen-flash    # Scouter
+# MODEL_TIER_PRO=kimi-k3        # Researcher / Orchestrator / Design + Web Builder
+```
+
+Notes:
+- Empty/unset `DASHSCOPE_BASE_URL` and `MODEL_TIER_*` fall back to the built-in
+  endpoint and provider defaults (`qwen-flash`/`kimi-k3`); `MODEL_TIER_FAST`/
+  `MODEL_TIER_PRO` override them for any model your key can serve.
+- The cost warning still applies — real tokens cost money. Keep
+  `SCOUTER_MAX_RESULTS=1` while testing.
+- After editing `.env`: `docker compose up -d --build` to pick it up.
+
 ---
 
 ## 5. Start the stack
