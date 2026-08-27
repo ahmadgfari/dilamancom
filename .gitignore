@@ -5,3 +5,4 @@ sites/*
 .env
 test-results/
 playwright-report/
+.pnpm-store/
