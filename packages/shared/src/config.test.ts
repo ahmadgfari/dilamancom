@@ -45,6 +45,74 @@ describe("loadConfig", () => {
   });
 });
 
+const DASHSCOPE_DEFAULT_BASE_URL =
+  "https://ws-kgqwujzzn93j8yaq.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1";
+
+describe("loadConfig dashscope provider", () => {
+  it("parses LLM_PROVIDER=dashscope", () => {
+    const c = loadConfig({ ...base, LLM_PROVIDER: "dashscope" });
+    expect(c.llmProvider).toBe("dashscope");
+  });
+
+  it("applies dashscope and model-tier defaults when provider is fake/unset", () => {
+    const c = loadConfig(base);
+    expect(c.dashscopeApiKey).toBe("");
+    expect(c.dashscopeBaseUrl).toBe(DASHSCOPE_DEFAULT_BASE_URL);
+    expect(c.modelFast).toBe("gemini-2.5-flash");
+    expect(c.modelPro).toBe("gemini-2.5-pro");
+  });
+
+  it("uses qwen-flash/kimi-k3 tier defaults when provider is dashscope", () => {
+    const c = loadConfig({ ...base, LLM_PROVIDER: "dashscope" });
+    expect(c.modelFast).toBe("qwen-flash");
+    expect(c.modelPro).toBe("kimi-k3");
+  });
+
+  it("reads DASHSCOPE_API_KEY and DASHSCOPE_BASE_URL from env", () => {
+    const c = loadConfig({
+      ...base,
+      DASHSCOPE_API_KEY: "sk-test",
+      DASHSCOPE_BASE_URL: "https://dashscope.example.test/v1",
+    });
+    expect(c.dashscopeApiKey).toBe("sk-test");
+    expect(c.dashscopeBaseUrl).toBe("https://dashscope.example.test/v1");
+  });
+
+  it("lets MODEL_TIER_FAST/MODEL_TIER_PRO override provider defaults", () => {
+    const c = loadConfig({
+      ...base,
+      LLM_PROVIDER: "dashscope",
+      MODEL_TIER_FAST: "qwen-turbo",
+      MODEL_TIER_PRO: "kimi-k2",
+    });
+    expect(c.modelFast).toBe("qwen-turbo");
+    expect(c.modelPro).toBe("kimi-k2");
+  });
+
+  it("treats empty-string tier/base-url env values as unset", () => {
+    const c = loadConfig({
+      ...base,
+      LLM_PROVIDER: "dashscope",
+      MODEL_TIER_FAST: "",
+      MODEL_TIER_PRO: "",
+      DASHSCOPE_BASE_URL: "",
+    });
+    expect(c.modelFast).toBe("qwen-flash");
+    expect(c.modelPro).toBe("kimi-k3");
+    expect(c.dashscopeBaseUrl).toBe(DASHSCOPE_DEFAULT_BASE_URL);
+  });
+
+  it("loads fine without GEMINI_API_KEY and defaults geminiApiKey to empty string", () => {
+    const { GEMINI_API_KEY, ...rest } = base;
+    const c = loadConfig(rest);
+    expect(c.geminiApiKey).toBe("");
+  });
+
+  it("rejects an invalid LLM_PROVIDER", () => {
+    expect(() => loadConfig({ ...base, LLM_PROVIDER: "openai" })).toThrow();
+  });
+});
+
 const BASE = {
   DATABASE_URL: "postgresql://x", REDIS_URL: "redis://x", GEMINI_API_KEY: "k",
 };
